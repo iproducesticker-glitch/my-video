@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="lo">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ວິດີໂອ">
+<meta name="theme-color" content="#2a1416">
+<title>ວິດີໂອຂອງຂ້ອຍ</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Lao:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#141112;--card:#211c1d;--ink:#f4eeee;--mut:#b0a4a6;--line:#342c2e;--red:#e02424}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Noto Sans Lao",system-ui,sans-serif;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.w{max-width:900px;margin:0 auto;padding:12px 12px 40px}
+header{display:flex;align-items:center;gap:10px;margin:4px 0 12px}
+header h1{font-size:22px;margin:0}
+form{display:flex;gap:8px}
+input{font:inherit;font-size:16px;border:1px solid var(--line);border-radius:12px;padding:0 14px;height:48px;width:100%;background:var(--card);color:var(--ink)}
+button{font:inherit;font-weight:700;height:48px;padding:0 16px;border:0;border-radius:12px;background:var(--red);color:#fff;cursor:pointer;flex:none}
+button.g{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+:focus-visible{outline:3px solid #ffb4b4;outline-offset:2px}
+.player{position:relative;aspect-ratio:16/9;background:#000;border-radius:14px;overflow:hidden;margin:12px 0}
+.player iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.player p{position:absolute;inset:0;display:grid;place-items:center;margin:0;color:var(--mut);padding:16px;text-align:center}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+h2{font-size:17px;margin:20px 0 8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
+.it{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;cursor:pointer;text-align:left;padding:0;color:inherit;font-weight:400;height:auto;position:relative}
+.it img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block;background:#000}
+.it span{display:block;padding:6px 8px 8px;font-size:14px;line-height:1.35;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.it .x{position:absolute;top:4px;right:4px;width:34px;height:34px;border-radius:50%;background:#000a;color:#fff;font-size:20px;display:grid;place-items:center;padding:0}
+.mut{color:var(--mut);font-size:14px}
+details{margin-top:24px;color:var(--mut);font-size:14px}
+details input{margin:8px 0}
+</style>
+</head>
+<body><div class="w">
+<header><svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#e02424"/><path d="M16 12l13 8-13 8z" fill="#fff"/></svg><h1>ວິດີໂອຂອງຂ້ອຍ</h1></header>
+<form id="sf"><input id="q" type="search" placeholder="ຊອກຫາ ຫຼື ວາງລິ້ງ YouTube" enterkeyhint="search" autocomplete="off" aria-label="ຊອກຫາ"><button>ຊອກ</button></form>
+<div class="player" id="pl"><p>ວາງລິ້ງ YouTube ຫຼື ຊອກຫາ ແລ້ວເລືອກວິດີໂອເພື່ອເບິ່ງຢູ່ນີ້</p></div>
+<div class="bar" id="act" hidden><button class="g" id="fav" type="button">☆ ບັນທຶກໄວ້</button></div>
+<div id="res"></div>
+<h2>ທີ່ບັນທຶກໄວ້</h2><div class="grid" id="favs"></div>
+<h2>ເບິ່ງຫຼ້າສຸດ</h2><div class="grid" id="hist"></div>
+<details id="kd"><summary>ຕັ້ງຄ່າການຊອກຫາ (YouTube API key)</summary>
+<p>ເພື່ອຊອກຫາວິດີໂອໃນແອັບ, ໃສ່ API key ຂອງ YouTube Data API v3 (ຟຣີ, ສ້າງໄດ້ທີ່ console.cloud.google.com). ຖ້າບໍ່ມີ, ຍັງວາງລິ້ງເພື່ອເບິ່ງໄດ້ຕາມປົກກະຕິ.</p>
+<form id="kf"><input id="key" type="password" placeholder="API key" autocomplete="off"><button>ບັນທຶກ</button></form></details>
+</div>
+<script>
+{
+const $=i=>document.getElementById(i);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ld=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
+const sv=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
+let favs=ld('yt.favs2',[]),hist=ld('yt.hist2',[]),key=ld('yt.key',''),cur=null;
+const thumb=id=>`https://i.ytimg.com/vi/${id}/mqdefault.jpg`;
+function parse(t){t=t.trim();let m;
+if(m=t.match(/[?&]list=([\w-]+)/))return{list:m[1],id:(t.match(/[?&]v=([\w-]{11})/)||[])[1]};
+if(m=t.match(/(?:youtu\.be\/|v=|\/shorts\/|\/embed\/|\/live\/)([\w-]{11})/))return{id:m[1]};
+if(/^[\w-]{11}$/.test(t)&&/[A-Z0-9_-]/.test(t)&&!/\s/.test(t))return{id:t};return null}
+function play(v){cur=v;const o=encodeURIComponent(location.origin);
+const src=v.list?`https://www.youtube-nocookie.com/embed/${v.id||'videoseries'}?list=${v.list}&autoplay=1&playsinline=1&origin=${o}`:`https://www.youtube-nocookie.com/embed/${v.id}?autoplay=1&playsinline=1&rel=0&origin=${o}`;
+$('pl').innerHTML=`<iframe src="${esc(src)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
+$('act').hidden=false;upFav();
+if(v.id){hist=[v,...hist.filter(h=>h.id!==v.id)].slice(0,24);sv('yt.hist2',hist);draw()}
+scrollTo({top:0,behavior:'smooth'})}
+function card(v,i,kind){const img=v.id?`<img loading="lazy" src="${thumb(v.id)}" alt="">`:'<img alt="">';
+return `<button class="it" type="button" data-k="${kind}" data-i="${i}">${img}<span>${esc(v.title||v.id||'Playlist')}</span>${kind!=='r'?`<b class="x" data-del="${kind}" data-i="${i}" aria-label="ລຶບ">×</b>`:''}</button>`}
+function draw(){
+$('favs').innerHTML=favs.length?favs.map((v,i)=>card(v,i,'f')).join(''):'<p class="mut">ກົດ ☆ ເພື່ອບັນທຶກວິດີໂອທີ່ມັກ</p>';
+$('hist').innerHTML=hist.length?hist.map((v,i)=>card(v,i,'h')).join(''):'<p class="mut">ຍັງບໍ່ມີ</p>'}
+let results=[];
+function upFav(){const on=cur&&favs.some(f=>f.id===cur.id&&f.list===cur.list);$('fav').textContent=on?'★ ບັນທຶກແລ້ວ':'☆ ບັນທຶກໄວ້'}
+async function search(q){
+if(!key){$('res').innerHTML='<p class="mut">ຍັງບໍ່ໄດ້ໃສ່ API key ສຳລັບຊອກຫາ (ເບິ່ງຕັ້ງຄ່າລຸ່ມສຸດ). ໃນຕອນນີ້ ວາງລິ້ງ YouTube ເພື່ອເບິ່ງໄດ້.</p>';$('kd').open=true;return}
+$('res').innerHTML='<p class="mut">ກຳລັງຊອກ…</p>';
+try{const r=await fetch(`https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&maxResults=20&q=${encodeURIComponent(q)}&key=${encodeURIComponent(key)}`);const j=await r.json();
+if(j.error)throw new Error(j.error.message);
+results=j.items.map(x=>({id:x.id.videoId,title:new DOMParser().parseFromString(x.snippet.title,'text/html').body.textContent}));
+$('res').innerHTML=`<h2>ຜົນການຊອກ</h2><div class="grid">${results.map((v,i)=>card(v,i,'r')).join('')}</div>`}
+catch(e){$('res').innerHTML=`<p class="mut">ຊອກບໍ່ໄດ້: ${esc(e.message)}</p>`}}
+$('sf').addEventListener('submit',e=>{e.preventDefault();const t=$('q').value;const v=parse(t);if(v){play(v);$('q').value=''}else if(t.trim())search(t.trim())});
+$('kf').addEventListener('submit',e=>{e.preventDefault();key=$('key').value.trim();sv('yt.key',key);$('kd').open=false});
+$('fav').addEventListener('click',()=>{if(!cur)return;const i=favs.findIndex(f=>f.id===cur.id&&f.list===cur.list);
+if(i>=0)favs.splice(i,1);else{const h=results.find(r=>r.id===cur.id)||hist.find(r=>r.id===cur.id)||cur;favs.unshift({...cur,title:h.title||cur.title})}sv('yt.favs2',favs);upFav();draw()});
+document.addEventListener('click',e=>{const d=e.target.closest('[data-del]');
+if(d){e.stopPropagation();const a=d.dataset.del==='f'?favs:hist;a.splice(+d.dataset.i,1);sv('yt.favs2',favs);sv('yt.hist2',hist);upFav();draw();return}
+const c=e.target.closest('.it');if(!c)return;const a={f:favs,h:hist,r:results}[c.dataset.k];const v=a[+c.dataset.i];
+if(c.dataset.k==='r'&&v)v.title=results[+c.dataset.i].title;if(v)play({...v})});
+if(key)$('key').value=key;
+draw();
+}
+</script>
+</body></html>
