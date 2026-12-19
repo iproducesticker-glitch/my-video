@@ -74,7 +74,7 @@ const $=i=>document.getElementById(i);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ld=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
 const sv=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
-let favs=ld('yt.favs2',[]),hist=ld('yt.hist2',[]),key=ld('yt.key',''),pos=ld('yt.pos',{}),cur=null,ctx=[],qi=-1,up=ld('yt.queue',[]),results=[],player=null,ready=false,pending=null;
+let favs=ld('yt.favs2',[]),hist=ld('yt.hist2',[]),key=ld('yt.key','')||'AIzaSyBaV8G8j18akwgVmZ7K-ZfoD92uEpAlY-k',pos=ld('yt.pos',{}),cur=null,ctx=[],qi=-1,up=ld('yt.queue',[]),results=[],player=null,ready=false,pending=null;
 $('auto').checked=ld('yt.auto',true);
 const thumb=id=>`https://i.ytimg.com/vi/${id}/mqdefault.jpg`;
 function parse(t){t=t.trim();let m;
