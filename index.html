@@ -25,7 +25,16 @@ button.g{background:var(--card);color:var(--ink);border:1px solid var(--line)}
 .player{position:relative;aspect-ratio:16/9;background:#000;border-radius:14px;overflow:hidden;margin:12px 0}
 .player iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 .player p{position:absolute;inset:0;display:grid;place-items:center;margin:0;color:var(--mut);padding:16px;text-align:center}
-.bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;align-items:center}
+.bar label{display:flex;align-items:center;gap:6px;color:var(--mut);font-size:14px;min-height:44px}
+.bar input[type=checkbox]{width:22px;height:22px;accent-color:var(--red)}
+#nowt{flex-basis:100%;margin:0;font-weight:600}
+body.full .player{position:fixed;inset:0;z-index:9;margin:0;border-radius:0;aspect-ratio:auto;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+body.full{overflow:hidden}
+#exit{display:none;position:fixed;z-index:10;top:calc(env(safe-area-inset-top) + 8px);right:calc(env(safe-area-inset-right) + 8px);background:#000b}
+body.full #exit{display:block}
+.it em{position:absolute;left:0;bottom:0;height:4px;background:var(--red)}
+.it .imgw{position:relative;display:block}
 h2{font-size:17px;margin:20px 0 8px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
 .it{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;cursor:pointer;text-align:left;padding:0;color:inherit;font-weight:400;height:auto;position:relative}
@@ -40,8 +49,9 @@ details input{margin:8px 0}
 <body><div class="w">
 <header><svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#e02424"/><path d="M16 12l13 8-13 8z" fill="#fff"/></svg><h1>ວິດີໂອຂອງຂ້ອຍ</h1></header>
 <form id="sf"><input id="q" type="search" placeholder="ຊອກຫາ ຫຼື ວາງລິ້ງ YouTube" enterkeyhint="search" autocomplete="off" aria-label="ຊອກຫາ"><button>ຊອກ</button></form>
-<div class="player" id="pl"><p>ວາງລິ້ງ YouTube ຫຼື ຊອກຫາ ແລ້ວເລືອກວິດີໂອເພື່ອເບິ່ງຢູ່ນີ້</p></div>
-<div class="bar" id="act" hidden><button class="g" id="fav" type="button">☆ ບັນທຶກໄວ້</button></div>
+<div class="player" id="pl"><div id="yt"></div><p id="ph">ວາງລິ້ງ YouTube ຫຼື ຊອກຫາ ແລ້ວເລືອກວິດີໂອເພື່ອເບິ່ງຢູ່ນີ້</p></div>
+<div class="bar" id="act" hidden><p id="nowt"></p><button class="g" id="fav" type="button">☆ ບັນທຶກໄວ້</button><button class="g" id="fs" type="button">⛶ ເຕັມຈໍ</button><button class="g" id="nx" type="button">ຕໍ່ໄປ ▶</button><label><input type="checkbox" id="auto" checked> ຫຼິ້ນຕໍ່ອັດຕະໂນມັດ</label></div>
+<button id="exit" type="button">✕ ອອກຈາກເຕັມຈໍ</button>
 <div id="res"></div>
 <h2>ທີ່ບັນທຶກໄວ້</h2><div class="grid" id="favs"></div>
 <h2>ເບິ່ງຫຼ້າສຸດ</h2><div class="grid" id="hist"></div>
@@ -55,24 +65,44 @@ const $=i=>document.getElementById(i);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ld=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
 const sv=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
-let favs=ld('yt.favs2',[]),hist=ld('yt.hist2',[]),key=ld('yt.key',''),cur=null;
+let favs=ld('yt.favs2',[]),hist=ld('yt.hist2',[]),key=ld('yt.key',''),pos=ld('yt.pos',{}),cur=null,queue=[],qi=-1,results=[],player=null,ready=false,pending=null;
+$('auto').checked=ld('yt.auto',true);
 const thumb=id=>`https://i.ytimg.com/vi/${id}/mqdefault.jpg`;
 function parse(t){t=t.trim();let m;
 if(m=t.match(/[?&]list=([\w-]+)/))return{list:m[1],id:(t.match(/[?&]v=([\w-]{11})/)||[])[1]};
 if(m=t.match(/(?:youtu\.be\/|v=|\/shorts\/|\/embed\/|\/live\/)([\w-]{11})/))return{id:m[1]};
-if(/^[\w-]{11}$/.test(t)&&/[A-Z0-9_-]/.test(t)&&!/\s/.test(t))return{id:t};return null}
-function play(v){cur=v;const o=encodeURIComponent(location.origin);
-const src=v.list?`https://www.youtube-nocookie.com/embed/${v.id||'videoseries'}?list=${v.list}&autoplay=1&playsinline=1&origin=${o}`:`https://www.youtube-nocookie.com/embed/${v.id}?autoplay=1&playsinline=1&rel=0&origin=${o}`;
-$('pl').innerHTML=`<iframe src="${esc(src)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
-$('act').hidden=false;upFav();
-if(v.id){hist=[v,...hist.filter(h=>h.id!==v.id)].slice(0,24);sv('yt.hist2',hist);draw()}
-scrollTo({top:0,behavior:'smooth'})}
-function card(v,i,kind){const img=v.id?`<img loading="lazy" src="${thumb(v.id)}" alt="">`:'<img alt="">';
-return `<button class="it" type="button" data-k="${kind}" data-i="${i}">${img}<span>${esc(v.title||v.id||'Playlist')}</span>${kind!=='r'?`<b class="x" data-del="${kind}" data-i="${i}" aria-label="ລຶບ">×</b>`:''}</button>`}
+if(/^[\w-]{11}$/.test(t)&&/[A-Z0-9_-]/.test(t))return{id:t};return null}
+// YouTube IFrame API
+const tag=document.createElement('script');tag.src='https://www.youtube.com/iframe_api';document.head.append(tag);
+window.onYouTubeIframeAPIReady=()=>{ready=true;if(pending){const p=pending;pending=null;load(p)}};
+function load(v){
+if(!ready){pending=v;return}
+$('ph').hidden=true;
+const start=v.id&&pos[v.id]?Math.max(0,Math.floor(pos[v.id].t)-3):0;
+if(!player){player=new YT.Player('yt',{width:'100%',height:'100%',host:'https://www.youtube-nocookie.com',
+playerVars:{autoplay:1,playsinline:1,rel:0,start,origin:location.origin,...(v.list?{listType:'playlist',list:v.list}:{})},
+videoId:v.id||undefined,events:{onReady:e=>e.target.playVideo(),onStateChange:onState}});return}
+if(v.list)player.loadPlaylist({listType:'playlist',list:v.list,index:0});
+else player.loadVideoById({videoId:v.id,startSeconds:start})}
+function onState(e){
+if(e.data===YT.PlayerState.PLAYING){const d=player.getVideoData?.();if(d?.video_id&&d.title){
+const id=d.video_id;for(const a of[hist,favs])for(const x of a)if(x.id===id&&!x.title)x.title=d.title;
+if(cur&&cur.id===id&&!cur.title)cur.title=d.title;$('nowt').textContent=d.title;sv('yt.hist2',hist);sv('yt.favs2',favs);draw()}}
+if(e.data===YT.PlayerState.ENDED){const id=player.getVideoData?.().video_id;if(id){delete pos[id];sv('yt.pos',pos)}
+if($('auto').checked&&!cur?.list)next()}}
+// remember position every 5 s
+setInterval(()=>{if(!player?.getCurrentTime||player.getPlayerState?.()!==1)return;const id=player.getVideoData().video_id,t=player.getCurrentTime(),d=player.getDuration();
+if(!id)return;if(d&&t>d-15)delete pos[id];else if(t>10)pos[id]={t,d};const ks=Object.keys(pos);if(ks.length>200)delete pos[ks[0]];sv('yt.pos',pos)},5000);
+function play(v,list,i){cur={...v};queue=list?list.slice():[];qi=list?i:-1;load(v);
+$('act').hidden=false;$('nowt').textContent=v.title||'';$('nx').hidden=!(queue.length>1);upFav();
+if(v.id){hist=[{id:v.id,title:v.title},...hist.filter(h=>h.id!==v.id)].slice(0,24);sv('yt.hist2',hist);draw()}
+if(!document.body.classList.contains('full'))scrollTo({top:0,behavior:'smooth'})}
+function next(){if(queue.length<2)return;const i=(qi+1)%queue.length;const v=queue[i];if(v)play(v,queue,i)}
+function card(v,i,kind){const p=v.id&&pos[v.id]&&pos[v.id].d?Math.min(100,pos[v.id].t/pos[v.id].d*100):0;
+return `<button class="it" type="button" data-k="${kind}" data-i="${i}"><span class="imgw"><img loading="lazy" src="${v.id?thumb(v.id):''}" alt="">${p?`<em style="width:${p.toFixed(1)}%"></em>`:''}</span><span>${esc(v.title||(v.list?'Playlist':'ວິດີໂອ'))}</span>${kind!=='r'?`<b class="x" data-del="${kind}" data-i="${i}" aria-label="ລຶບ">×</b>`:''}</button>`}
 function draw(){
 $('favs').innerHTML=favs.length?favs.map((v,i)=>card(v,i,'f')).join(''):'<p class="mut">ກົດ ☆ ເພື່ອບັນທຶກວິດີໂອທີ່ມັກ</p>';
 $('hist').innerHTML=hist.length?hist.map((v,i)=>card(v,i,'h')).join(''):'<p class="mut">ຍັງບໍ່ມີ</p>'}
-let results=[];
 function upFav(){const on=cur&&favs.some(f=>f.id===cur.id&&f.list===cur.list);$('fav').textContent=on?'★ ບັນທຶກແລ້ວ':'☆ ບັນທຶກໄວ້'}
 async function search(q){
 if(!key){$('res').innerHTML='<p class="mut">ຍັງບໍ່ໄດ້ໃສ່ API key ສຳລັບຊອກຫາ (ເບິ່ງຕັ້ງຄ່າລຸ່ມສຸດ). ໃນຕອນນີ້ ວາງລິ້ງ YouTube ເພື່ອເບິ່ງໄດ້.</p>';$('kd').open=true;return}
@@ -82,14 +112,21 @@ if(j.error)throw new Error(j.error.message);
 results=j.items.map(x=>({id:x.id.videoId,title:new DOMParser().parseFromString(x.snippet.title,'text/html').body.textContent}));
 $('res').innerHTML=`<h2>ຜົນການຊອກ</h2><div class="grid">${results.map((v,i)=>card(v,i,'r')).join('')}</div>`}
 catch(e){$('res').innerHTML=`<p class="mut">ຊອກບໍ່ໄດ້: ${esc(e.message)}</p>`}}
+// full screen: native where allowed, else fill the screen
+function full(on){const f=player?.getIframe?.();
+if(on&&f){const r=f.requestFullscreen||f.webkitRequestFullscreen;if(r){try{const p=r.call(f);if(p?.catch)p.catch(()=>document.body.classList.add('full'));return}catch{}}}
+document.body.classList.toggle('full',on)}
+$('fs').addEventListener('click',()=>full(true));$('exit').addEventListener('click',()=>full(false));
+addEventListener('keydown',e=>{if(e.key==='Escape')full(false)});
+$('nx').addEventListener('click',next);
+$('auto').addEventListener('change',e=>sv('yt.auto',e.target.checked));
 $('sf').addEventListener('submit',e=>{e.preventDefault();const t=$('q').value;const v=parse(t);if(v){play(v);$('q').value=''}else if(t.trim())search(t.trim())});
 $('kf').addEventListener('submit',e=>{e.preventDefault();key=$('key').value.trim();sv('yt.key',key);$('kd').open=false});
 $('fav').addEventListener('click',()=>{if(!cur)return;const i=favs.findIndex(f=>f.id===cur.id&&f.list===cur.list);
-if(i>=0)favs.splice(i,1);else{const h=results.find(r=>r.id===cur.id)||hist.find(r=>r.id===cur.id)||cur;favs.unshift({...cur,title:h.title||cur.title})}sv('yt.favs2',favs);upFav();draw()});
+if(i>=0)favs.splice(i,1);else favs.push({...cur});sv('yt.favs2',favs);upFav();draw()});
 document.addEventListener('click',e=>{const d=e.target.closest('[data-del]');
 if(d){e.stopPropagation();const a=d.dataset.del==='f'?favs:hist;a.splice(+d.dataset.i,1);sv('yt.favs2',favs);sv('yt.hist2',hist);upFav();draw();return}
-const c=e.target.closest('.it');if(!c)return;const a={f:favs,h:hist,r:results}[c.dataset.k];const v=a[+c.dataset.i];
-if(c.dataset.k==='r'&&v)v.title=results[+c.dataset.i].title;if(v)play({...v})});
+const c=e.target.closest('.it');if(!c)return;const a={f:favs,h:hist,r:results}[c.dataset.k];const i=+c.dataset.i;if(a[i])play({...a[i]},a,i)});
 if(key)$('key').value=key;
 draw();
 }
