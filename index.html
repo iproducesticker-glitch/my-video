@@ -14,7 +14,7 @@
 :root{color-scheme:dark;--bg:#141112;--card:#211c1d;--ink:#f4eeee;--mut:#b0a4a6;--line:#342c2e;--red:#e02424}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Noto Sans Lao",system-ui,sans-serif;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
-.w{max-width:900px;margin:0 auto;padding:12px 12px 40px}
+.w{max-width:1240px;margin:0 auto;padding:12px 12px 40px}
 header{display:flex;align-items:center;gap:10px;margin:4px 0 12px}
 header h1{font-size:22px;margin:0}
 form{display:flex;gap:8px}
@@ -40,6 +40,9 @@ body.full #exit{display:block}
 #ql .t{flex:1;font-size:14px;line-height:1.3;background:none;border:0;color:inherit;text-align:left;font-weight:400;padding:4px;height:auto;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 #ql .m{width:40px;height:40px;padding:0;background:transparent;color:var(--mut);font-size:18px;border:0}
 #ql .m:disabled{opacity:.3}
+.stage{display:grid;gap:0 20px}
+@media(min-width:900px){.stage{grid-template-columns:minmax(0,1fr) 380px;align-items:start}#qw{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto;margin-top:12px}#qw h2{margin-top:0}}
+#ql li.auto .t::after{content:" · Mix";color:var(--mut)}
 .toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 24px);transform:translateX(-50%);background:#000d;color:#fff;padding:10px 16px;border-radius:12px;z-index:20;font-size:14px}
 .it em{position:absolute;left:0;bottom:0;height:4px;background:var(--red)}
 .it .imgw{position:relative;display:block}
@@ -57,10 +60,10 @@ details input{margin:8px 0}
 <body><div class="w">
 <header><svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#e02424"/><path d="M16 12l13 8-13 8z" fill="#fff"/></svg><h1>ວິດີໂອຂອງຂ້ອຍ</h1></header>
 <form id="sf"><input id="q" type="search" placeholder="ຊອກຫາ ຫຼື ວາງລິ້ງ YouTube" enterkeyhint="search" autocomplete="off" aria-label="ຊອກຫາ"><button>ຊອກ</button></form>
-<div class="player" id="pl"><div id="yt"></div></div>
+<div class="stage"><div><div class="player" id="pl"><div id="yt"></div></div>
 <div class="bar" id="act" hidden><p id="nowt"></p><button class="g" id="fav" type="button">☆ ບັນທຶກໄວ້</button><button class="g" id="fs" type="button">⛶ ເຕັມຈໍ</button><button class="g" id="nx" type="button">ຕໍ່ໄປ ▶</button><label><input type="checkbox" id="auto" checked> ຫຼິ້ນຕໍ່ອັດຕະໂນມັດ</label></div>
 <button id="exit" type="button">✕ ອອກຈາກເຕັມຈໍ</button>
-<div id="qw" hidden><h2 id="qh"></h2><ul id="ql"></ul></div>
+</div><aside id="qw" hidden><h2 id="qh"></h2><ul id="ql"></ul></aside></div>
 <div id="res"></div>
 <h2>ທີ່ບັນທຶກໄວ້</h2><div class="grid" id="favs"></div>
 <h2>ເບິ່ງຫຼ້າສຸດ</h2><div class="grid" id="hist"></div>
@@ -97,7 +100,7 @@ function onState(e){
 if(e.data===YT.PlayerState.PLAYING){const d=player.getVideoData?.();if(d?.video_id&&d.title){
 const id=d.video_id;for(const a of[hist,favs,up])for(const x of a)if(x.id===id&&!x.title)x.title=d.title;
 if(cur&&cur.id===id&&!cur.title)cur.title=d.title;$('nowt').textContent=d.title;sv('yt.hist2',hist);sv('yt.favs2',favs);draw()}}
-if(e.data===YT.PlayerState.PLAYING)setNx();
+if(e.data===YT.PlayerState.PLAYING){setNx();drawQ();if(cur?.title)autoMix()}
 if(e.data===YT.PlayerState.ENDED){const id=player.getVideoData?.().video_id;if(id){delete pos[id];sv('yt.pos',pos)}
 if($('auto').checked&&!cur?.list)next()}}
 // remember position every 5 s
@@ -111,8 +114,19 @@ function setNx(){$('nx').hidden=!(up.length||ctx.length>1)}
 function next(){if(up.length){const v=up.shift();saveQ();play(v);return}
 if(ctx.length<2)return;const i=(qi+1)%ctx.length;const v=ctx[i];if(v)play(v,ctx,i)}
 function saveQ(){sv('yt.queue',up);drawQ();setNx()}
-function drawQ(){$('qw').hidden=!up.length;$('qh').textContent=`ຄິວຕໍ່ໄປ (${up.length})`;
-$('ql').innerHTML=up.map((v,i)=>`<li><img src="${v.id?thumb(v.id):''}" alt=""><button class="t" type="button" data-qp="${i}">${esc(v.title||'ວິດີໂອ')}</button><button class="m" type="button" data-qm="${i}" data-d="-1" aria-label="ຂຶ້ນ" ${i?'':'disabled'}>▲</button><button class="m" type="button" data-qm="${i}" data-d="1" aria-label="ລົງ" ${i<up.length-1?'':'disabled'}>▼</button><button class="m" type="button" data-qx="${i}" aria-label="ລຶບ">✕</button></li>`).join('')}
+function drawQ(){$('qw').hidden=!(up.length||cur);$('qh').textContent=up.length?`ຕໍ່ໄປ (${up.length})`:(mixing?'ກຳລັງຫາເພງຕໍ່ໄປ…':'ຕໍ່ໄປ');
+$('ql').innerHTML=up.map((v,i)=>`<li${v.auto?' class="auto"':''}><img src="${v.id?thumb(v.id):''}" alt=""><button class="t" type="button" data-qp="${i}">${esc(v.title||'ວິດີໂອ')}</button><button class="m" type="button" data-qm="${i}" data-d="-1" aria-label="ຂຶ້ນ" ${i?'':'disabled'}>▲</button><button class="m" type="button" data-qm="${i}" data-d="1" aria-label="ລົງ" ${i<up.length-1?'':'disabled'}>▼</button><button class="m" type="button" data-qx="${i}" aria-label="ລຶບ">✕</button></li>`).join('')}
+let mixing=false,mixFor='';
+async function autoMix(){
+if(!key||!cur?.id||cur.list||up.length||mixing||mixFor===cur.id||!$('auto').checked)return;
+mixing=true;mixFor=cur.id;drawQ();
+try{const q=(cur.title||'').replace(/[\[(（【|｜].*$/,'').trim().slice(0,60)||cur.title;
+const r=await fetch(`https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&videoCategoryId=10&maxResults=20&q=${encodeURIComponent(q)}&key=${encodeURIComponent(key)}`);const j=await r.json();
+if(j.error)throw new Error(j.error.message);
+const seen=new Set([cur.id,...hist.slice(0,8).map(h=>h.id)]);
+const add=j.items.map(x=>({id:x.id.videoId,title:new DOMParser().parseFromString(x.snippet.title,'text/html').body.textContent,auto:1})).filter(v=>v.id&&!seen.has(v.id)&&seen.add(v.id));
+if(!up.length)up=add.slice(0,15)}catch{}
+mixing=false;saveQ()}
 let tt;function toast(m){let t=document.querySelector('.toast');if(!t){t=document.createElement('div');t.className='toast';document.body.append(t)}t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,1600)}
 function card(v,i,kind){const p=v.id&&pos[v.id]&&pos[v.id].d?Math.min(100,pos[v.id].t/pos[v.id].d*100):0;
 return `<button class="it" type="button" data-k="${kind}" data-i="${i}"><span class="imgw"><img loading="lazy" src="${v.id?thumb(v.id):''}" alt="">${p?`<em style="width:${p.toFixed(1)}%"></em>`:''}</span><span>${esc(v.title||(v.list?'Playlist':'ວິດີໂອ'))}</span>${v.id?`<b class="ad" data-add="${kind}" data-i="${i}" aria-label="ເພີ່ມໃສ່ຄິວ">+</b>`:''}${kind!=='r'?`<b class="x" data-del="${kind}" data-i="${i}" aria-label="ລຶບ">×</b>`:''}</button>`}
@@ -142,7 +156,7 @@ $('fav').addEventListener('click',()=>{if(!cur)return;const i=favs.findIndex(f=>
 if(i>=0)favs.splice(i,1);else favs.push({...cur});sv('yt.favs2',favs);upFav();draw()});
 document.addEventListener('click',e=>{
 const ad=e.target.closest('[data-add]');if(ad){const a={f:favs,h:hist,r:results}[ad.dataset.add];const v=a[+ad.dataset.i];
-if(v){up.push({id:v.id,title:v.title});saveQ();toast('ເພີ່ມໃສ່ຄິວແລ້ວ ('+up.length+')');if(!cur){next()}}return}
+if(v){const k=up.findIndex(x=>x.auto);up.splice(k<0?up.length:k,0,{id:v.id,title:v.title});saveQ();toast('ເພີ່ມໃສ່ຄິວແລ້ວ ('+up.length+')');if(!cur){next()}}return}
 const qp=e.target.closest('[data-qp]');if(qp){const v=up.splice(+qp.dataset.qp,1)[0];saveQ();play(v);return}
 const qm=e.target.closest('[data-qm]');if(qm){const i=+qm.dataset.qm,j=i+ +qm.dataset.d;if(up[j]){[up[i],up[j]]=[up[j],up[i]];saveQ()}return}
 const qx=e.target.closest('[data-qx]');if(qx){up.splice(+qx.dataset.qx,1);saveQ();return}
