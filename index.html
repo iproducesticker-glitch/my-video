@@ -43,6 +43,11 @@ body.full #exit{display:block}
 .stage{display:grid;gap:0 20px}
 @media(min-width:900px){.stage{grid-template-columns:minmax(0,1fr) 380px;align-items:start}#qw{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto;margin-top:12px}#qw h2{margin-top:0}}
 #ql li.auto .t::after{content:" · Mix";color:var(--mut)}
+.sw{position:relative;flex:1}
+#sg{position:absolute;left:0;right:0;top:52px;z-index:15;list-style:none;margin:0;padding:4px;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 24px #0008}
+#sg li{padding:11px 12px;border-radius:8px;cursor:pointer;display:flex;gap:10px;align-items:center}
+#sg li[aria-selected=true],#sg li:hover{background:var(--line)}
+#sg li i{font-style:normal;color:var(--mut);width:18px;flex:none;text-align:center}
 .toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 24px);transform:translateX(-50%);background:#000d;color:#fff;padding:10px 16px;border-radius:12px;z-index:20;font-size:14px}
 .it em{position:absolute;left:0;bottom:0;height:4px;background:var(--red)}
 .it .imgw{position:relative;display:block}
@@ -59,7 +64,7 @@ details input{margin:8px 0}
 </head>
 <body><div class="w">
 <header><svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#e02424"/><path d="M16 12l13 8-13 8z" fill="#fff"/></svg><h1>ວິດີໂອຂອງຂ້ອຍ</h1></header>
-<form id="sf"><input id="q" type="search" placeholder="ຊອກຫາ ຫຼື ວາງລິ້ງ YouTube" enterkeyhint="search" autocomplete="off" aria-label="ຊອກຫາ"><button>ຊອກ</button></form>
+<form id="sf"><div class="sw"><input id="q" type="search" role="combobox" aria-controls="sg" aria-expanded="false" placeholder="ຊອກຫາ ຫຼື ວາງລິ້ງ YouTube" enterkeyhint="search" autocomplete="off" aria-label="ຊອກຫາ"><ul id="sg" role="listbox" hidden></ul></div><button>ຊອກ</button></form>
 <div class="stage"><div><div class="player" id="pl"><div id="yt"></div></div>
 <div class="bar" id="act" hidden><p id="nowt"></p><button class="g" id="fav" type="button">☆ ບັນທຶກໄວ້</button><button class="g" id="fs" type="button">⛶ ເຕັມຈໍ</button><button class="g" id="nx" type="button">ຕໍ່ໄປ ▶</button><label><input type="checkbox" id="auto" checked> ຫຼິ້ນຕໍ່ອັດຕະໂນມັດ</label></div>
 <button id="exit" type="button">✕ ອອກຈາກເຕັມຈໍ</button>
@@ -127,6 +132,30 @@ const seen=new Set([cur.id,...hist.slice(0,8).map(h=>h.id)]);
 const add=j.items.map(x=>({id:x.id.videoId,title:new DOMParser().parseFromString(x.snippet.title,'text/html').body.textContent,auto:1})).filter(v=>v.id&&!seen.has(v.id)&&seen.add(v.id));
 if(!up.length)up=add.slice(0,15)}catch{}
 mixing=false;saveQ()}
+// search suggestions
+let qs=ld('yt.qs',[]),sgi=-1,sgItems=[],sgT,sgN=0;
+function sgShow(list){sgItems=list;sgi=-1;const u=$('sg');
+u.innerHTML=list.map((x,i)=>`<li role="option" data-s="${i}"><i>${x.h?'↺':'⌕'}</i>${esc(x.t)}</li>`).join('');
+u.hidden=!list.length;$('q').setAttribute('aria-expanded',!!list.length)}
+function sgHide(){$('sg').hidden=true;$('q').setAttribute('aria-expanded','false')}
+function sgLocal(t){t=t.toLowerCase();const a=[...qs,...favs.map(f=>f.title),...hist.map(h=>h.title)].filter(Boolean);
+const out=[];for(const x of a)if((!t||x.toLowerCase().includes(t))&&!out.some(o=>o.t===x))out.push({t:x,h:1});return out.slice(0,t?3:6)}
+function sgFetch(t){const n=++sgN,cb='__sg'+n;
+window[cb]=d=>{delete window[cb];sc.remove();if(n!==sgN||$('q').value.trim()!==t)return;
+const loc=sgLocal(t);const rem=(d[1]||[]).map(x=>({t:Array.isArray(x)?x[0]:x})).filter(x=>!loc.some(l=>l.t===x.t));sgShow([...loc,...rem].slice(0,10))};
+const sc=document.createElement('script');sc.src=`https://suggestqueries.google.com/complete/search?client=youtube&ds=yt&ie=utf-8&oe=utf-8&q=${encodeURIComponent(t)}&callback=${cb}`;
+sc.onerror=()=>{delete window[cb];sc.remove()};document.head.append(sc)}
+$('q').addEventListener('input',()=>{const t=$('q').value.trim();clearTimeout(sgT);
+if(!t||parse(t)){sgShow(t?[]:sgLocal(''));return}sgShow(sgLocal(t));sgT=setTimeout(()=>sgFetch(t),180)});
+$('q').addEventListener('focus',()=>{if(!$('q').value.trim())sgShow(sgLocal(''))});
+$('q').addEventListener('keydown',e=>{if($('sg').hidden)return;
+if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();const L=sgItems.length+1;sgi=((sgi+1+(e.key==='ArrowDown'?1:-1))%L+L)%L-1;
+[...$('sg').children].forEach((l,i)=>l.setAttribute('aria-selected',i===sgi));if(sgi>=0)$('q').value=sgItems[sgi].t}
+else if(e.key==='Escape')sgHide()});
+$('sg').addEventListener('pointerdown',e=>e.preventDefault());
+$('sg').addEventListener('click',e=>{const l=e.target.closest('[data-s]');if(!l)return;const t=sgItems[+l.dataset.s].t;$('q').value=t;sgHide();$('q').blur();doSearch(t)});
+document.addEventListener('pointerdown',e=>{if(!e.target.closest('.sw'))sgHide()});
+function doSearch(t){qs=[t,...qs.filter(x=>x!==t)].slice(0,20);sv('yt.qs',qs);search(t)}
 let tt;function toast(m){let t=document.querySelector('.toast');if(!t){t=document.createElement('div');t.className='toast';document.body.append(t)}t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,1600)}
 function card(v,i,kind){const p=v.id&&pos[v.id]&&pos[v.id].d?Math.min(100,pos[v.id].t/pos[v.id].d*100):0;
 return `<button class="it" type="button" data-k="${kind}" data-i="${i}"><span class="imgw"><img loading="lazy" src="${v.id?thumb(v.id):''}" alt="">${p?`<em style="width:${p.toFixed(1)}%"></em>`:''}</span><span>${esc(v.title||(v.list?'Playlist':'ວິດີໂອ'))}</span>${v.id?`<b class="ad" data-add="${kind}" data-i="${i}" aria-label="ເພີ່ມໃສ່ຄິວ">+</b>`:''}${kind!=='r'?`<b class="x" data-del="${kind}" data-i="${i}" aria-label="ລຶບ">×</b>`:''}</button>`}
@@ -150,7 +179,7 @@ $('fs').addEventListener('click',()=>full(true));$('exit').addEventListener('cli
 addEventListener('keydown',e=>{if(e.key==='Escape')full(false)});
 $('nx').addEventListener('click',next);
 $('auto').addEventListener('change',e=>sv('yt.auto',e.target.checked));
-$('sf').addEventListener('submit',e=>{e.preventDefault();const t=$('q').value;const v=parse(t);if(v){play(v);$('q').value=''}else if(t.trim())search(t.trim())});
+$('sf').addEventListener('submit',e=>{e.preventDefault();const t=$('q').value;const v=parse(t);if(v){play(v);$('q').value=''}else if(t.trim()){sgHide();$('q').blur();doSearch(t.trim())}});
 $('kf').addEventListener('submit',e=>{e.preventDefault();key=$('key').value.trim();sv('yt.key',key);$('kd').open=false});
 $('fav').addEventListener('click',()=>{if(!cur)return;const i=favs.findIndex(f=>f.id===cur.id&&f.list===cur.list);
 if(i>=0)favs.splice(i,1);else favs.push({...cur});sv('yt.favs2',favs);upFav();draw()});
