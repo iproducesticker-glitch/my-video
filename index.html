@@ -78,7 +78,7 @@ let favs=ld('yt.favs2',[]),hist=ld('yt.hist2',[]),key=ld('yt.key','')||'AIzaSyBa
 $('auto').checked=ld('yt.auto',true);
 const thumb=id=>`https://i.ytimg.com/vi/${id}/mqdefault.jpg`;
 function parse(t){t=t.trim();let m;
-if(m=t.match(/[?&]list=([\w-]+)/))return{list:m[1],id:(t.match(/[?&]v=([\w-]{11})/)||[])[1]};
+if((m=t.match(/[?&]list=([\w-]+)/))&&!/^RD/.test(m[1]))return{list:m[1],id:(t.match(/[?&]v=([\w-]{11})/)||[])[1]};
 if(m=t.match(/(?:youtu\.be\/|v=|\/shorts\/|\/embed\/|\/live\/)([\w-]{11})/))return{id:m[1]};
 if(/^[\w-]{11}$/.test(t)&&/[A-Z0-9_-]/.test(t))return{id:t};return null}
 // YouTube IFrame API
