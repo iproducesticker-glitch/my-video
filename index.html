@@ -72,6 +72,8 @@ body.fpo{overflow:hidden}
 .player{position:sticky;top:env(safe-area-inset-top,0px);z-index:8;box-shadow:0 6px 16px #0009}
 body::before{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:9}
 body.full .player{position:fixed}}
+.du{position:absolute;right:5px;bottom:7px;background:#000c;color:#fff;font:600 12px/1 system-ui,sans-serif;padding:3px 5px;border-radius:5px;font-style:normal}
+.qi{position:relative;flex:none;display:block}.qi .du{right:3px;bottom:3px;font-size:11px}
 .toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 24px);transform:translateX(-50%);background:#000d;color:#fff;padding:10px 16px;border-radius:12px;z-index:20;font-size:14px}
 .it em{position:absolute;left:0;bottom:0;height:4px;background:var(--red)}
 .it .imgw{position:relative;display:block}
@@ -149,7 +151,7 @@ function next(){if(up.length){const v=up.shift();saveQ();play(v);return}
 const i=qi+1;if(qi<0||i>=ctx.length)return;const v=ctx[i];if(v)play(v,ctx,i)}
 function saveQ(){sv('yt.queue',up);drawQ();setNx()}
 function drawQ(){$('qw').hidden=!(up.length||cur);$('qh').textContent=up.length?`ຕໍ່ໄປ (${up.length})`:'ຕໍ່ໄປ: ກົດ + ເພື່ອເພີ່ມ';
-$('ql').innerHTML=up.map((v,i)=>`<li${v.auto?' class="auto"':''}><img src="${v.id?thumb(v.id):''}" alt=""><button class="t" type="button" data-qp="${i}">${esc(v.title||'ວິດີໂອ')}</button><span class="hd" data-qd="${i}" aria-label="ຈັບລາກເພື່ອຍ້າຍ">☰</span><button class="m" type="button" data-qx="${i}" aria-label="ລຶບ">✕</button></li>`).join('')}
+$('ql').innerHTML=up.map((v,i)=>`<li${v.auto?' class="auto"':''}><span class="qi"><img src="${v.id?thumb(v.id):''}" alt="">${dB(v.id)}</span><button class="t" type="button" data-qp="${i}">${esc(v.title||'ວິດີໂອ')}</button><span class="hd" data-qd="${i}" aria-label="ຈັບລາກເພື່ອຍ້າຍ">☰</span><button class="m" type="button" data-qx="${i}" aria-label="ລຶບ">✕</button></li>`).join('')}
 // search suggestions
 let qs=ld('yt.qs',[]),sgx=ld('yt.sgx',[]),sgi=-1,sgItems=[],sgT,sgN=0;
 function sgShow(list){sgItems=list;sgi=-1;const u=$('sg');
@@ -215,11 +217,23 @@ ind.style.transform=`translateY(${Math.min(d*.5,80)-70}px) rotate(${k*270}deg)`;
 addEventListener('touchend',()=>{if(!p)return;const go=p.d>=TH;p=null;
 if(go){ind.style.transform='translateY(20px)';location.reload()}else{ind.style.transition='transform .2s';ind.style.transform='';setTimeout(()=>ind.style.transition='',200);ind.classList.remove('go')}});}
 let tt;function toast(m){let t=document.querySelector('.toast');if(!t){t=document.createElement('div');t.className='toast';document.body.append(t)}t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,1600)}
+// video lengths: cached; fetched in batches of 50 (1 quota unit per batch)
+let dur=ld('yt.dur',{}),durBusy=false;
+const fmt=t=>{t=Math.round(t);const h=t/3600|0,m=(t%3600)/60|0,s=t%60;return(h?h+':'+String(m).padStart(2,'0'):m)+':'+String(s).padStart(2,'0')};
+function dB(id){const d=id&&dur[id];return d?`<i class="du">${fmt(d)}</i>`:''}
+function isoS(x){const m=/P(?:(\d+)D)?T?(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?/.exec(x||'');return m?((+m[1]||0)*86400+(+m[2]||0)*3600+(+m[3]||0)*60+(+m[4]||0)):0}
+async function fillDur(){if(durBusy||!key)return;
+const need=[...new Set([...results,...favs,...hist,...up].map(v=>v.id).filter(id=>id&&!(id in dur)))].slice(0,50);if(!need.length)return;
+durBusy=true;try{const r=await fetch(`https://www.googleapis.com/youtube/v3/videos?part=contentDetails&id=${need.join(',')}&key=${encodeURIComponent(key)}`);const j=await r.json();
+if(!j.error){for(const id of need)dur[id]=0;for(const it of j.items||[])dur[it.id]=isoS(it.contentDetails.duration);
+const ks=Object.keys(dur);for(const k of ks.slice(0,Math.max(0,ks.length-1000)))delete dur[k];sv('yt.dur',dur);durBusy=false;redrawAll();fillDur();return}}catch{}
+durBusy=false}
+function redrawAll(){draw();drawQ();if(results.length&&$('res').querySelector('.grid'))$('res').querySelector('.grid').innerHTML=results.map((v,i)=>card(v,i,'r')).join('')}
 function card(v,i,kind){const p=v.id&&pos[v.id]&&pos[v.id].d?Math.min(100,pos[v.id].t/pos[v.id].d*100):0;
-return `<button class="it" type="button" data-k="${kind}" data-i="${i}"><span class="imgw"><img loading="lazy" src="${v.id?thumb(v.id):''}" alt="">${p?`<em style="width:${p.toFixed(1)}%"></em>`:''}</span><span>${esc(v.title||(v.list?'Playlist':'ວິດີໂອ'))}</span>${v.id?`<b class="ad" data-add="${kind}" data-i="${i}" aria-label="ເພີ່ມໃສ່ຄິວ">+</b>`:''}${kind!=='r'?`<b class="x" data-del="${kind}" data-i="${i}" aria-label="ລຶບ">×</b>`:''}</button>`}
+return `<button class="it" type="button" data-k="${kind}" data-i="${i}"><span class="imgw"><img loading="lazy" src="${v.id?thumb(v.id):''}" alt="">${dB(v.id)}${p?`<em style="width:${p.toFixed(1)}%"></em>`:''}</span><span>${esc(v.title||(v.list?'Playlist':'ວິດີໂອ'))}</span>${v.id?`<b class="ad" data-add="${kind}" data-i="${i}" aria-label="ເພີ່ມໃສ່ຄິວ">+</b>`:''}${kind!=='r'?`<b class="x" data-del="${kind}" data-i="${i}" aria-label="ລຶບ">×</b>`:''}</button>`}
 function draw(){$('fopen').textContent=`★ ທີ່ບັນທຶກ (${favs.length})`;$('fall').hidden=!favs.length;
 $('favs').innerHTML=favs.length?favs.map((v,i)=>card(v,i,'f')).join(''):'<p class="mut">ກົດ ☆ ເພື່ອບັນທຶກວິດີໂອທີ່ມັກ</p>';
-$('hist').innerHTML=hist.length?hist.map((v,i)=>card(v,i,'h')).join(''):'<p class="mut">ຍັງບໍ່ມີ</p>'}
+$('hist').innerHTML=hist.length?hist.map((v,i)=>card(v,i,'h')).join(''):'<p class="mut">ຍັງບໍ່ມີ</p>';setTimeout(fillDur,0)}
 function upFav(){const on=cur&&favs.some(f=>f.id===cur.id&&f.list===cur.list);$('fav').textContent=on?'★ ບັນທຶກແລ້ວ':'☆ ບັນທຶກໄວ້'}
 async function search(q){
 if(!key){$('res').innerHTML='<p class="mut">ຍັງບໍ່ໄດ້ໃສ່ API key ສຳລັບຊອກຫາ (ເບິ່ງຕັ້ງຄ່າລຸ່ມສຸດ). ໃນຕອນນີ້ ວາງລິ້ງ YouTube ເພື່ອເບິ່ງໄດ້.</p>';$('kd').open=true;return}
@@ -227,7 +241,7 @@ $('res').innerHTML='<p class="mut">ກຳລັງຊອກ…</p>';
 try{const r=await fetch(`https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&maxResults=20&q=${encodeURIComponent(q)}&key=${encodeURIComponent(key)}`);const j=await r.json();
 if(j.error)throw new Error(j.error.message);
 results=j.items.map(x=>({id:x.id.videoId,title:new DOMParser().parseFromString(x.snippet.title,'text/html').body.textContent}));
-$('res').innerHTML=`<h2>ຜົນການຊອກ</h2><div class="grid">${results.map((v,i)=>card(v,i,'r')).join('')}</div>`}
+$('res').innerHTML=`<h2>ຜົນການຊອກ</h2><div class="grid">${results.map((v,i)=>card(v,i,'r')).join('')}</div>`;fillDur()}
 catch(e){$('res').innerHTML=`<p class="mut">ຊອກບໍ່ໄດ້: ${esc(e.message)}</p>`}}
 // full screen: native where allowed, else fill the screen
 function full(on){
