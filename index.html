@@ -55,6 +55,14 @@ body.full #exit{display:block}
 #sg li span{flex:1}
 #sg li b{flex:none;width:36px;height:36px;display:grid;place-items:center;color:var(--mut);font-weight:400;border-radius:8px}
 #sg li i{font-style:normal;color:var(--mut);width:18px;flex:none;text-align:center}
+header h1{flex:1}
+#fopen{height:44px;padding:0 14px}
+#fp{position:fixed;inset:0;z-index:12;background:var(--bg);overflow:auto;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.fpi{max-width:1240px;margin:0 auto;padding:12px 12px 40px}
+.fpt{display:flex;align-items:center;gap:8px;position:sticky;top:0;background:var(--bg);padding:8px 0;z-index:2}
+.fpt h2{flex:1;margin:0;font-size:22px}
+#fclose{width:48px;padding:0}
+body.fpo{overflow:hidden}
 .toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 24px);transform:translateX(-50%);background:#000d;color:#fff;padding:10px 16px;border-radius:12px;z-index:20;font-size:14px}
 .it em{position:absolute;left:0;bottom:0;height:4px;background:var(--red)}
 .it .imgw{position:relative;display:block}
@@ -70,14 +78,14 @@ details input{margin:8px 0}
 </style>
 </head>
 <body><div class="w">
-<header><svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#e02424"/><path d="M16 12l13 8-13 8z" fill="#fff"/></svg><h1>ວິດີໂອຂອງຂ້ອຍ</h1></header>
+<header><svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#e02424"/><path d="M16 12l13 8-13 8z" fill="#fff"/></svg><h1>ວິດີໂອຂອງຂ້ອຍ</h1><button class="g" id="fopen" type="button">★ ທີ່ບັນທຶກ</button></header>
 <form id="sf"><div class="sw"><input id="q" type="search" role="combobox" aria-controls="sg" aria-expanded="false" placeholder="ຊອກຫາ ຫຼື ວາງລິ້ງ YouTube" enterkeyhint="search" autocomplete="off" aria-label="ຊອກຫາ"><ul id="sg" role="listbox" hidden></ul></div><button>ຊອກ</button></form>
 <div class="stage"><div><div class="player" id="pl"><div id="yt"></div></div>
 <div class="bar" id="act" hidden><p id="nowt"></p><button class="g" id="fav" type="button">☆ ບັນທຶກໄວ້</button><button class="g" id="fs" type="button">⛶ ເຕັມຈໍ</button><button class="g" id="nx" type="button">ຕໍ່ໄປ ▶</button><label><input type="checkbox" id="auto" checked> ຫຼິ້ນຕໍ່ອັດຕະໂນມັດ</label></div>
 <button id="exit" type="button">✕ ອອກຈາກເຕັມຈໍ</button>
 </div><aside id="qw" hidden><h2 id="qh"></h2><ul id="ql"></ul></aside></div>
 <div id="res"></div>
-<h2>ທີ່ບັນທຶກໄວ້</h2><div class="grid" id="favs"></div>
+<div id="fp" hidden role="dialog" aria-modal="true" aria-labelledby="fph"><div class="fpi"><div class="fpt"><h2 id="fph">ທີ່ບັນທຶກໄວ້</h2><button class="g" id="fall" type="button">▶ ຫຼິ້ນທັງໝົດ</button><button class="g" id="fclose" type="button" aria-label="ປິດ">✕</button></div><div class="grid" id="favs"></div></div></div>
 <h2>ເບິ່ງຫຼ້າສຸດ</h2><div class="grid" id="hist"></div>
 <details id="kd"><summary>ຕັ້ງຄ່າການຊອກຫາ (YouTube API key)</summary>
 <p>ເພື່ອຊອກຫາວິດີໂອໃນແອັບ, ໃສ່ API key ຂອງ YouTube Data API v3 (ຟຣີ, ສ້າງໄດ້ທີ່ console.cloud.google.com). ຖ້າບໍ່ມີ, ຍັງວາງລິ້ງເພື່ອເບິ່ງໄດ້ຕາມປົກກະຕິ.</p>
@@ -118,7 +126,8 @@ if($('auto').checked&&!cur?.list)next()}}
 // remember position every 5 s
 setInterval(()=>{if(!player?.getCurrentTime||player.getPlayerState?.()!==1)return;const id=player.getVideoData().video_id,t=player.getCurrentTime(),d=player.getDuration();
 if(!id)return;if(d&&t>d-15)delete pos[id];else if(t>10)pos[id]={t,d};const ks=Object.keys(pos);if(ks.length>200)delete pos[ks[0]];sv('yt.pos',pos)},5000);
-function play(v,list,i){cur={...v};ctx=list?list.slice():[];qi=list?i:-1;load(v);
+function fShow(on){$('fp').hidden=!on;document.body.classList.toggle('fpo',on);if(on)$('fclose').focus()}
+function play(v,list,i){fShow(false);cur={...v};ctx=list?list.slice():[];qi=list?i:-1;load(v);
 $('act').hidden=false;$('nowt').textContent=v.title||'';setNx();upFav();
 if(v.id){hist=[{id:v.id,title:v.title},...hist.filter(h=>h.id!==v.id)].slice(0,24);sv('yt.hist2',hist);draw()}
 if(!document.body.classList.contains('full'))scrollTo({top:0,behavior:'smooth'})}
@@ -190,10 +199,13 @@ dg.rows.forEach((row,i)=>{if(i===dg.from)return;let m=0;if(dg.from<to&&i>dg.from
 function dgEnd(e){if(!dg||e.pointerId!==dg.id)return;const{from,to}=dg;dg=null;
 if(from!==to){const[v]=up.splice(from,1);up.splice(to,0,v)}saveQ()}
 $('ql').addEventListener('pointerup',dgEnd);$('ql').addEventListener('pointercancel',dgEnd);
+$('fopen').addEventListener('click',()=>fShow(true));$('fclose').addEventListener('click',()=>fShow(false));
+$('fall').addEventListener('click',()=>{if(favs[0])play({...favs[0]},favs,0)});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('fp').hidden)fShow(false)});
 let tt;function toast(m){let t=document.querySelector('.toast');if(!t){t=document.createElement('div');t.className='toast';document.body.append(t)}t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,1600)}
 function card(v,i,kind){const p=v.id&&pos[v.id]&&pos[v.id].d?Math.min(100,pos[v.id].t/pos[v.id].d*100):0;
 return `<button class="it" type="button" data-k="${kind}" data-i="${i}"><span class="imgw"><img loading="lazy" src="${v.id?thumb(v.id):''}" alt="">${p?`<em style="width:${p.toFixed(1)}%"></em>`:''}</span><span>${esc(v.title||(v.list?'Playlist':'ວິດີໂອ'))}</span>${v.id?`<b class="ad" data-add="${kind}" data-i="${i}" aria-label="ເພີ່ມໃສ່ຄິວ">+</b>`:''}${kind!=='r'?`<b class="x" data-del="${kind}" data-i="${i}" aria-label="ລຶບ">×</b>`:''}</button>`}
-function draw(){
+function draw(){$('fopen').textContent=`★ ທີ່ບັນທຶກ (${favs.length})`;$('fall').hidden=!favs.length;
 $('favs').innerHTML=favs.length?favs.map((v,i)=>card(v,i,'f')).join(''):'<p class="mut">ກົດ ☆ ເພື່ອບັນທຶກວິດີໂອທີ່ມັກ</p>';
 $('hist').innerHTML=hist.length?hist.map((v,i)=>card(v,i,'h')).join(''):'<p class="mut">ຍັງບໍ່ມີ</p>'}
 function upFav(){const on=cur&&favs.some(f=>f.id===cur.id&&f.list===cur.list);$('fav').textContent=on?'★ ບັນທຶກແລ້ວ':'☆ ບັນທຶກໄວ້'}
