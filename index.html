@@ -100,7 +100,7 @@ const $=i=>document.getElementById(i);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ld=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
 const sv=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
-let favs=ld('yt.favs2',[]),hist=ld('yt.hist2',[]),key=ld('yt.key','')||'AIzaSyBaV8G8j18akwgVmZ7K-ZfoD92uEpAlY-k',pos=ld('yt.pos',{}),cur=null,ctx=[],qi=-1,up=ld('yt.queue',[]),results=[],player=null,ready=false,pending=null;
+let favs=ld('yt.favs2',[]),hist=ld('yt.hist2',[]),key=ld('yt.key','')||'AIzaSyBaV8G8j18akwgVmZ7K-ZfoD92uEpAlY-k',pos=ld('yt.pos',{}),cur=null,ctx=[],qi=-1,up=ld('yt.queue',[]).filter(v=>!v.auto),results=[],player=null,ready=false,pending=null;
 $('auto').checked=ld('yt.auto',true);
 const thumb=id=>`https://i.ytimg.com/vi/${id}/mqdefault.jpg`;
 function parse(t){t=t.trim();let m;
@@ -123,7 +123,7 @@ function onState(e){
 if(e.data===YT.PlayerState.PLAYING){const d=player.getVideoData?.();if(d?.video_id&&d.title){
 const id=d.video_id;for(const a of[hist,favs,up])for(const x of a)if(x.id===id&&!x.title)x.title=d.title;
 if(cur&&cur.id===id&&!cur.title)cur.title=d.title;$('nowt').textContent=d.title;sv('yt.hist2',hist);sv('yt.favs2',favs);draw()}}
-if(e.data===YT.PlayerState.PLAYING){setNx();drawQ();if(cur?.title)autoMix()}
+if(e.data===YT.PlayerState.PLAYING){setNx();drawQ();}
 if(e.data===YT.PlayerState.ENDED){const id=player.getVideoData?.().video_id;if(id){delete pos[id];sv('yt.pos',pos)}
 if($('auto').checked&&!cur?.list)next()}}
 // remember position every 5 s
@@ -138,7 +138,7 @@ function setNx(){$('nx').hidden=!(up.length||ctx.length>1)}
 function next(){if(up.length){const v=up.shift();saveQ();play(v);return}
 if(ctx.length<2)return;const i=(qi+1)%ctx.length;const v=ctx[i];if(v)play(v,ctx,i)}
 function saveQ(){sv('yt.queue',up);drawQ();setNx()}
-function drawQ(){$('qw').hidden=!(up.length||cur);$('qh').textContent=up.length?`ຕໍ່ໄປ (${up.length})`:(mixing?'ກຳລັງຫາເພງຕໍ່ໄປ…':'ຕໍ່ໄປ');
+function drawQ(){$('qw').hidden=!(up.length||cur);$('qh').textContent=up.length?`ຕໍ່ໄປ (${up.length})`:'ຕໍ່ໄປ: ກົດ + ເພື່ອເພີ່ມ';
 $('ql').innerHTML=up.map((v,i)=>`<li${v.auto?' class="auto"':''}><img src="${v.id?thumb(v.id):''}" alt=""><button class="t" type="button" data-qp="${i}">${esc(v.title||'ວິດີໂອ')}</button><span class="hd" data-qd="${i}" aria-label="ຈັບລາກເພື່ອຍ້າຍ">☰</span><button class="m" type="button" data-qx="${i}" aria-label="ລຶບ">✕</button></li>`).join('')}
 let mixing=false,mixFor='';
 async function autoMix(){
