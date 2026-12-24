@@ -59,7 +59,7 @@ body.full #exit{display:block}
 #sg li b{flex:none;width:36px;height:36px;display:grid;place-items:center;color:var(--mut);font-weight:400;border-radius:8px}
 #sg li i{font-style:normal;color:var(--mut);width:18px;flex:none;text-align:center}
 header h1{flex:1;min-width:0}
-#fopen{height:44px;padding:0 14px}
+#fopen{height:44px;padding:0 14px}#rl{height:44px;width:44px;padding:0;font-size:20px}
 #fp{position:fixed;inset:0;z-index:12;background:var(--bg);overflow:auto;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 .fpi{max-width:1240px;margin:0 auto;padding:12px 12px 40px}
 .fpt{display:flex;align-items:center;gap:8px;position:sticky;top:0;background:var(--bg);padding:8px 0;z-index:2}
@@ -89,7 +89,7 @@ details input{margin:8px 0}
 </style>
 </head>
 <body><div class="w">
-<header><h1 style="display:flex;flex:1;margin:0"><img src="header-banner.jpg" alt="DoyTube Premium" style="height:60px;width:auto;max-width:100%;border-radius:12px;display:block"></h1><button class="g" id="fopen" type="button">★ ທີ່ບັນທຶກ</button></header>
+<header><h1 style="display:flex;flex:1;margin:0"><img src="header-banner.jpg" alt="DoyTube Premium" style="height:60px;width:auto;max-width:100%;border-radius:12px;display:block"></h1><button class="g" id="rl" type="button" aria-label="ໂຫຼດໃໝ່">↻</button><button class="g" id="fopen" type="button">★ ທີ່ບັນທຶກ</button></header>
 <form id="sf"><div class="sw"><input id="q" type="search" role="combobox" aria-controls="sg" aria-expanded="false" placeholder="ຊອກຫາ ຫຼື ວາງລິ້ງ YouTube" enterkeyhint="search" autocomplete="off" aria-label="ຊອກຫາ"><ul id="sg" role="listbox" hidden></ul></div><button>ຊອກ</button></form>
 <div class="stage"><div><div class="player" id="pl"><div id="yt"></div></div>
 <div class="bar" id="act" hidden><p id="nowt"></p><button class="g" id="fav" type="button">☆ ບັນທຶກໄວ້</button><button class="g" id="fs" type="button">⛶ ເຕັມຈໍ</button><button class="g" id="nx" type="button">ຕໍ່ໄປ ▶</button><label><input type="checkbox" id="auto" checked> ຫຼິ້ນຕໍ່ອັດຕະໂນມັດ</label></div>
@@ -207,15 +207,16 @@ $('fopen').addEventListener('click',()=>fShow(true));$('fclose').addEventListene
 $('fall').addEventListener('click',()=>{if(favs[0])play({...favs[0]},favs,0)});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('fp').hidden)fShow(false)});
 // pull to refresh (Home Screen app only; Safari has its own)
-if(navigator.standalone||matchMedia('(display-mode: standalone)').matches){
+{
 const ind=document.createElement('div');ind.id='ptr';ind.textContent='↻';document.body.append(ind);
-let p=null;const TH=130;
-addEventListener('touchstart',e=>{if(scrollY>0||e.touches.length>1||e.target.closest('#ql,#sg,#pl,#fp,input'))return;p={y:e.touches[0].clientY,x:e.touches[0].clientX,d:0}},{passive:true});
+let p=null;const TH=90;
+addEventListener('touchstart',e=>{if(scrollY>0||e.touches.length>1||e.target.closest('.hd,#sg,#fp,input'))return;p={y:e.touches[0].clientY,x:e.touches[0].clientX,d:0}},{passive:true});
 addEventListener('touchmove',e=>{if(!p)return;const d=e.touches[0].clientY-p.y,dx=Math.abs(e.touches[0].clientX-p.x);
 if(d<0||dx>d||scrollY>0){p.d=0;ind.style.transform='';return}p.d=d;const k=Math.min(d/TH,1);
 ind.style.transform=`translateY(${Math.min(d*.5,80)-70}px) rotate(${k*270}deg)`;ind.classList.toggle('go',d>=TH)},{passive:true});
 addEventListener('touchend',()=>{if(!p)return;const go=p.d>=TH;p=null;
 if(go){ind.style.transform='translateY(20px)';location.reload()}else{ind.style.transition='transform .2s';ind.style.transform='';setTimeout(()=>ind.style.transition='',200);ind.classList.remove('go')}});}
+$('rl').addEventListener('click',()=>location.reload());
 let tt;function toast(m){let t=document.querySelector('.toast');if(!t){t=document.createElement('div');t.className='toast';document.body.append(t)}t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,1600)}
 // video lengths: cached; fetched in batches of 50 (1 quota unit per batch)
 let dur=ld('yt.dur',{}),durBusy=false;
