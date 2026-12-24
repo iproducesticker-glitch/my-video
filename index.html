@@ -66,6 +66,8 @@ header h1{flex:1;min-width:0}
 .fpt h2{flex:1;margin:0;font-size:22px}
 #fclose{width:48px;padding:0}
 body.fpo{overflow:hidden}
+#ptr{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 6px);z-index:30;width:40px;height:40px;margin-left:-20px;border-radius:50%;background:var(--card);border:1px solid var(--line);display:grid;place-items:center;color:var(--mut);font-size:20px;transform:translateY(-70px);pointer-events:none}
+#ptr.go{color:#fff;background:var(--red);border-color:var(--red)}
 .toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 24px);transform:translateX(-50%);background:#000d;color:#fff;padding:10px 16px;border-radius:12px;z-index:20;font-size:14px}
 .it em{position:absolute;left:0;bottom:0;height:4px;background:var(--red)}
 .it .imgw{position:relative;display:block}
@@ -205,6 +207,16 @@ $('ql').addEventListener('pointerup',dgEnd);$('ql').addEventListener('pointercan
 $('fopen').addEventListener('click',()=>fShow(true));$('fclose').addEventListener('click',()=>fShow(false));
 $('fall').addEventListener('click',()=>{if(favs[0])play({...favs[0]},favs,0)});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('fp').hidden)fShow(false)});
+// pull to refresh (Home Screen app only; Safari has its own)
+if(navigator.standalone||matchMedia('(display-mode: standalone)').matches){
+const ind=document.createElement('div');ind.id='ptr';ind.textContent='↻';document.body.append(ind);
+let p=null;const TH=130;
+addEventListener('touchstart',e=>{if(scrollY>0||e.touches.length>1||e.target.closest('#ql,#sg,#pl,#fp,input'))return;p={y:e.touches[0].clientY,x:e.touches[0].clientX,d:0}},{passive:true});
+addEventListener('touchmove',e=>{if(!p)return;const d=e.touches[0].clientY-p.y,dx=Math.abs(e.touches[0].clientX-p.x);
+if(d<0||dx>d||scrollY>0){p.d=0;ind.style.transform='';return}p.d=d;const k=Math.min(d/TH,1);
+ind.style.transform=`translateY(${Math.min(d*.5,80)-70}px) rotate(${k*270}deg)`;ind.classList.toggle('go',d>=TH)},{passive:true});
+addEventListener('touchend',()=>{if(!p)return;const go=p.d>=TH;p=null;
+if(go){ind.style.transform='translateY(20px)';location.reload()}else{ind.style.transition='transform .2s';ind.style.transform='';setTimeout(()=>ind.style.transition='',200);ind.classList.remove('go')}});}
 let tt;function toast(m){let t=document.querySelector('.toast');if(!t){t=document.createElement('div');t.className='toast';document.body.append(t)}t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,1600)}
 function card(v,i,kind){const p=v.id&&pos[v.id]&&pos[v.id].d?Math.min(100,pos[v.id].t/pos[v.id].d*100):0;
 return `<button class="it" type="button" data-k="${kind}" data-i="${i}"><span class="imgw"><img loading="lazy" src="${v.id?thumb(v.id):''}" alt="">${p?`<em style="width:${p.toFixed(1)}%"></em>`:''}</span><span>${esc(v.title||(v.list?'Playlist':'ວິດີໂອ'))}</span>${v.id?`<b class="ad" data-add="${kind}" data-i="${i}" aria-label="ເພີ່ມໃສ່ຄິວ">+</b>`:''}${kind!=='r'?`<b class="x" data-del="${kind}" data-i="${i}" aria-label="ລຶບ">×</b>`:''}</button>`}
