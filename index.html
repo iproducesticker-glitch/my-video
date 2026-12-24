@@ -116,13 +116,17 @@ if(/^[\w-]{11}$/.test(t)&&/[A-Z0-9_-]/.test(t))return{id:t};return null}
 // YouTube IFrame API
 const tag=document.createElement('script');tag.src='https://www.youtube.com/iframe_api';document.head.append(tag);
 window.onYouTubeIframeAPIReady=()=>{ready=true;if(pending){const p=pending;pending=null;load(p)}};
+const isPhone=/iPhone|iPod/.test(navigator.userAgent);let inl=1;
+function mk(v,start,pi){if(player){try{player.destroy()}catch{}player=null}
+if(!$('yt')){const d=document.createElement('div');d.id='yt';$('pl').prepend(d)}inl=pi;
+player=new YT.Player('yt',{width:'100%',height:'100%',host:'https://www.youtube-nocookie.com',
+playerVars:{autoplay:1,cc_load_policy:0,iv_load_policy:3,playsinline:pi,rel:0,start,origin:location.origin,...(v.list?{listType:'playlist',list:v.list}:{})},
+videoId:v.id||undefined,events:{onReady:e=>e.target.playVideo(),onStateChange:onState}})}
 function load(v){
 if(!ready){pending=v;return}
 
 const start=v.id&&pos[v.id]?Math.max(0,Math.floor(pos[v.id].t)-3):0;
-if(!player){player=new YT.Player('yt',{width:'100%',height:'100%',host:'https://www.youtube-nocookie.com',
-playerVars:{autoplay:1,cc_load_policy:0,iv_load_policy:3,playsinline:1,rel:0,start,origin:location.origin,...(v.list?{listType:'playlist',list:v.list}:{})},
-videoId:v.id||undefined,events:{onReady:e=>e.target.playVideo(),onStateChange:onState}});return}
+if(!player||!inl){mk(v,start,1);return}
 if(v.list)player.loadPlaylist({listType:'playlist',list:v.list,index:0});
 else player.loadVideoById({videoId:v.id,startSeconds:start})}
 function onState(e){
@@ -226,7 +230,10 @@ results=j.items.map(x=>({id:x.id.videoId,title:new DOMParser().parseFromString(x
 $('res').innerHTML=`<h2>ຜົນການຊອກ</h2><div class="grid">${results.map((v,i)=>card(v,i,'r')).join('')}</div>`}
 catch(e){$('res').innerHTML=`<p class="mut">ຊອກບໍ່ໄດ້: ${esc(e.message)}</p>`}}
 // full screen: native where allowed, else fill the screen
-function full(on){const f=player?.getIframe?.();
+function full(on){
+// iPhone: reopen the video in the iPhone's own full-screen player (has the PiP button)
+if(on&&isPhone&&cur?.id&&player){const t=Math.floor(player.getCurrentTime?.()||0);mk(cur,t,0);toast('ກົດ ▶ ເພື່ອເປີດເຕັມຈໍ');return}
+const f=player?.getIframe?.();
 if(on&&f){const r=f.requestFullscreen||f.webkitRequestFullscreen;if(r){try{const p=r.call(f);if(p?.catch)p.catch(()=>document.body.classList.add('full'));return}catch{}}}
 document.body.classList.toggle('full',on)}
 $('fs').addEventListener('click',()=>full(true));$('exit').addEventListener('click',()=>full(false));
