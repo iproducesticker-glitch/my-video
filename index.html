@@ -58,7 +58,7 @@ body.full #exit{display:block}
 #sg li span{flex:1}
 #sg li b{flex:none;width:36px;height:36px;display:grid;place-items:center;color:var(--mut);font-weight:400;border-radius:8px}
 #sg li i{font-style:normal;color:var(--mut);width:18px;flex:none;text-align:center}
-header h1{flex:1}
+header h1{flex:1;min-width:0}
 #fopen{height:44px;padding:0 14px}
 #fp{position:fixed;inset:0;z-index:12;background:var(--bg);overflow:auto;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 .fpi{max-width:1240px;margin:0 auto;padding:12px 12px 40px}
@@ -81,7 +81,7 @@ details input{margin:8px 0}
 </style>
 </head>
 <body><div class="w">
-<header><img src="header-logo.png" width="44" height="44" alt="" style="border-radius:11px"><h1>DoyTube</h1><button class="g" id="fopen" type="button">★ ທີ່ບັນທຶກ</button></header>
+<header><h1 style="display:flex;flex:1;margin:0"><img src="header-banner.jpg" alt="DoyTube Premium" style="height:60px;width:auto;max-width:100%;border-radius:12px;display:block"></h1><button class="g" id="fopen" type="button">★ ທີ່ບັນທຶກ</button></header>
 <form id="sf"><div class="sw"><input id="q" type="search" role="combobox" aria-controls="sg" aria-expanded="false" placeholder="ຊອກຫາ ຫຼື ວາງລິ້ງ YouTube" enterkeyhint="search" autocomplete="off" aria-label="ຊອກຫາ"><ul id="sg" role="listbox" hidden></ul></div><button>ຊອກ</button></form>
 <div class="stage"><div><div class="player" id="pl"><div id="yt"></div></div>
 <div class="bar" id="act" hidden><p id="nowt"></p><button class="g" id="fav" type="button">☆ ບັນທຶກໄວ້</button><button class="g" id="fs" type="button">⛶ ເຕັມຈໍ</button><button class="g" id="nx" type="button">ຕໍ່ໄປ ▶</button><label><input type="checkbox" id="auto" checked> ຫຼິ້ນຕໍ່ອັດຕະໂນມັດ</label></div>
