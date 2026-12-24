@@ -47,6 +47,10 @@ body.full #exit{display:block}
 #sg{position:absolute;left:0;right:0;top:52px;z-index:15;list-style:none;margin:0;padding:4px;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 24px #0008}
 #sg li{padding:11px 12px;border-radius:8px;cursor:pointer;display:flex;gap:10px;align-items:center}
 #sg li[aria-selected=true],#sg li:hover{background:var(--line)}
+.sw #sg li{position:relative;overflow:hidden;touch-action:pan-y;transition:transform .2s,opacity .2s}
+#sg li.drag{transition:none}
+#sg li span{flex:1}
+#sg li b{flex:none;width:36px;height:36px;display:grid;place-items:center;color:var(--mut);font-weight:400;border-radius:8px}
 #sg li i{font-style:normal;color:var(--mut);width:18px;flex:none;text-align:center}
 .toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 24px);transform:translateX(-50%);background:#000d;color:#fff;padding:10px 16px;border-radius:12px;z-index:20;font-size:14px}
 .it em{position:absolute;left:0;bottom:0;height:4px;background:var(--red)}
@@ -133,13 +137,13 @@ const add=j.items.map(x=>({id:x.id.videoId,title:new DOMParser().parseFromString
 if(!up.length)up=add.slice(0,15)}catch{}
 mixing=false;saveQ()}
 // search suggestions
-let qs=ld('yt.qs',[]),sgi=-1,sgItems=[],sgT,sgN=0;
+let qs=ld('yt.qs',[]),sgx=ld('yt.sgx',[]),sgi=-1,sgItems=[],sgT,sgN=0;
 function sgShow(list){sgItems=list;sgi=-1;const u=$('sg');
-u.innerHTML=list.map((x,i)=>`<li role="option" data-s="${i}"><i>${x.h?'↺':'⌕'}</i>${esc(x.t)}</li>`).join('');
+u.innerHTML=list.map((x,i)=>`<li role="option" data-s="${i}"><i>${x.h?'↺':'⌕'}</i><span>${esc(x.t)}</span>${x.h?`<b data-sx="${i}" aria-label="ລຶບ">✕</b>`:''}</li>`).join('');
 u.hidden=!list.length;$('q').setAttribute('aria-expanded',!!list.length)}
 function sgHide(){$('sg').hidden=true;$('q').setAttribute('aria-expanded','false')}
 function sgLocal(t){t=t.toLowerCase();const a=[...qs,...favs.map(f=>f.title),...hist.map(h=>h.title)].filter(Boolean);
-const out=[];for(const x of a)if((!t||x.toLowerCase().includes(t))&&!out.some(o=>o.t===x))out.push({t:x,h:1});return out.slice(0,t?3:6)}
+const out=[];for(const x of a)if(!sgx.includes(x)&&(!t||x.toLowerCase().includes(t))&&!out.some(o=>o.t===x))out.push({t:x,h:1});return out.slice(0,t?3:6)}
 function sgFetch(t){const n=++sgN,cb='__sg'+n;
 window[cb]=d=>{delete window[cb];sc.remove();if(n!==sgN||$('q').value.trim()!==t)return;
 const loc=sgLocal(t);const rem=(d[1]||[]).map(x=>({t:Array.isArray(x)?x[0]:x})).filter(x=>!loc.some(l=>l.t===x.t));sgShow([...loc,...rem].slice(0,10))};
@@ -153,7 +157,20 @@ if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();const L=sgItems.le
 [...$('sg').children].forEach((l,i)=>l.setAttribute('aria-selected',i===sgi));if(sgi>=0)$('q').value=sgItems[sgi].t}
 else if(e.key==='Escape')sgHide()});
 $('sg').addEventListener('pointerdown',e=>e.preventDefault());
-$('sg').addEventListener('click',e=>{const l=e.target.closest('[data-s]');if(!l)return;const t=sgItems[+l.dataset.s].t;$('q').value=t;sgHide();$('q').blur();doSearch(t)});
+function sgDel(i){const x=sgItems[i];if(!x)return;qs=qs.filter(q=>q!==x.t);sv('yt.qs',qs);
+if([...favs,...hist].some(v=>v.title===x.t)){sgx=[x.t,...sgx.filter(q=>q!==x.t)].slice(0,300);sv('yt.sgx',sgx)}
+sgItems.splice(i,1);sgShow(sgItems.slice());}
+// swipe left/right on a ↺ row to delete
+let sw=null;
+$('sg').addEventListener('touchstart',e=>{const l=e.target.closest('[data-s]');if(!l||!sgItems[+l.dataset.s]?.h)return;sw={l,x:e.touches[0].clientX,y:e.touches[0].clientY,dx:0,on:false}},{passive:true});
+$('sg').addEventListener('touchmove',e=>{if(!sw)return;const dx=e.touches[0].clientX-sw.x,dy=e.touches[0].clientY-sw.y;
+if(!sw.on){if(Math.abs(dy)>Math.abs(dx)&&Math.abs(dy)>8){sw=null;return}if(Math.abs(dx)>8){sw.on=true;sw.l.classList.add('drag')}}
+if(sw.on){e.preventDefault();sw.dx=dx;sw.l.style.transform=`translateX(${dx}px)`;sw.l.style.opacity=1-Math.min(.7,Math.abs(dx)/250)}},{passive:false});
+$('sg').addEventListener('touchend',()=>{if(!sw)return;const {l,dx,on}=sw;sw=null;if(!on)return;l.classList.remove('drag');
+if(Math.abs(dx)>90){l.style.transform=`translateX(${dx>0?'':'-'}110%)`;l.style.opacity=0;l.dataset.gone=1;setTimeout(()=>sgDel(+l.dataset.s),180)}
+else{l.style.transform='';l.style.opacity=''}});
+$('sg').addEventListener('click',e=>{const xb=e.target.closest('[data-sx]');if(xb){e.stopPropagation();sgDel(+xb.dataset.sx);return}
+if(e.target.closest('[data-gone]'))return;const l=e.target.closest('[data-s]');if(!l)return;const t=sgItems[+l.dataset.s].t;$('q').value=t;sgHide();$('q').blur();doSearch(t)});
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('.sw'))sgHide()});
 function doSearch(t){qs=[t,...qs.filter(x=>x!==t)].slice(0,20);sv('yt.qs',qs);search(t)}
 let tt;function toast(m){let t=document.querySelector('.toast');if(!t){t=document.createElement('div');t.className='toast';document.body.append(t)}t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,1600)}
