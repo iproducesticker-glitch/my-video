@@ -75,6 +75,15 @@ body.full .player{position:fixed}}
 .du{position:absolute;right:5px;bottom:7px;background:#000c;color:#fff;font:600 12px/1 system-ui,sans-serif;padding:3px 5px;border-radius:5px;font-style:normal}
 .qi{position:relative;flex:none;display:block}.qi .du{right:3px;bottom:3px;font-size:11px}
 .more{display:block;width:100%;max-width:420px;margin:16px auto 0}
+#lg{position:fixed;inset:0;z-index:40;background:var(--bg);overflow:auto;padding:env(safe-area-inset-top) 16px env(safe-area-inset-bottom)}
+.lgi{max-width:420px;margin:0 auto;padding:24px 0;display:grid;gap:12px}
+.lgb{width:100%;border-radius:16px}
+#lg form{display:grid;gap:10px}#lg h2{margin:8px 0 0}
+#lg input{text-align:center;font-size:20px;letter-spacing:.1em}
+.err{color:#ff8a8a;margin:0;min-height:1.2em;font-size:14px}
+.ub{display:flex;align-items:center;gap:12px;width:100%;height:56px;padding:0 16px;background:var(--card);color:var(--ink);border:1px solid var(--line);font-weight:600;justify-content:flex-start}
+.ub i{width:34px;height:34px;border-radius:50%;background:var(--red);color:#fff;display:grid;place-items:center;font-style:normal}
+#who{height:44px;padding:0 10px;font-size:14px;max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 24px);transform:translateX(-50%);background:#000d;color:#fff;padding:10px 16px;border-radius:12px;z-index:20;font-size:14px}
 .it em{position:absolute;left:0;bottom:0;height:4px;background:var(--red)}
 .it .imgw{position:relative;display:block}
@@ -89,8 +98,14 @@ details{margin-top:24px;color:var(--mut);font-size:14px}
 details input{margin:8px 0}
 </style>
 </head>
-<body><div class="w">
-<header><h1 style="display:flex;flex:1;margin:0"><img src="header-banner.jpg" alt="DoyTube Premium" style="height:60px;width:auto;max-width:100%;border-radius:12px;display:block"></h1><button class="g" id="lang" type="button" aria-label="Language">EN</button><button class="g" id="rl" type="button" aria-label="ໂຫຼດໃໝ່">↻</button><button class="g" id="fopen" type="button">★ ທີ່ບັນທຶກ</button></header>
+<body><div id="lg" hidden><div class="lgi">
+<img src="header-banner.jpg" alt="DoyTube Premium" class="lgb">
+<div id="lgList"></div>
+<form id="lgIn" hidden><h2 id="lgWho"></h2><input id="lgP" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="Passcode" aria-label="Passcode"><p class="err" id="lgE1"></p><button>ເຂົ້າສູ່ລະບົບ</button><button class="g" type="button" id="lgBack">ກັບຄືນ</button></form>
+<form id="lgNew" hidden><h2>ສ້າງບັນຊີ</h2><input id="nN" maxlength="24" autocomplete="off" placeholder="Name" aria-label="Name"><input id="nP" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="Passcode (4)" aria-label="Passcode"><input id="nP2" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="Passcode ອີກຄັ້ງ" aria-label="Passcode"><p class="err" id="lgE2"></p><button>ສ້າງບັນຊີ</button><button class="g" type="button" id="lgBack2">ກັບຄືນ</button></form>
+</div></div>
+<div class="w">
+<header><h1 style="display:flex;flex:1;margin:0"><img src="header-banner.jpg" alt="DoyTube Premium" style="height:60px;width:auto;max-width:100%;border-radius:12px;display:block"></h1><button class="g" id="who" type="button" aria-label="ບັນຊີ"></button><button class="g" id="lang" type="button" aria-label="Language">EN</button><button class="g" id="rl" type="button" aria-label="ໂຫຼດໃໝ່">↻</button><button class="g" id="fopen" type="button">★ ທີ່ບັນທຶກ</button></header>
 <form id="sf"><div class="sw"><input id="q" type="search" role="combobox" aria-controls="sg" aria-expanded="false" placeholder="ຊອກຫາ ຫຼື ວາງລິ້ງ YouTube" enterkeyhint="search" autocomplete="off" aria-label="ຊອກຫາ"><ul id="sg" role="listbox" hidden></ul></div><button>ຊອກ</button></form>
 <div class="stage"><div><div class="player" id="pl"><div id="yt"></div></div>
 <div class="bar" id="act" hidden><p id="nowt"></p><button class="g" id="fav" type="button">☆ ບັນທຶກໄວ້</button><button class="g" id="fs" type="button">⛶ ເຕັມຈໍ</button><button class="g" id="nx" type="button">ຕໍ່ໄປ ▶</button><label><input type="checkbox" id="auto" checked> ຫຼິ້ນຕໍ່ອັດຕະໂນມັດ</label></div>
@@ -107,8 +122,15 @@ details input{margin:8px 0}
 {
 const $=i=>document.getElementById(i);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const ld=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
-const sv=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
+const raw=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
+const rawSv=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
+// accounts on this device: each person's saved videos, history, queue and searches are kept apart
+const PER=new Set(['yt.favs2','yt.hist2','yt.queue','yt.pos','yt.qs','yt.sgx']);
+const users=raw('yt.users',[]);let me=raw('yt.me','');if(!users.some(u=>u.n===me))me='';
+const kk=k=>PER.has(k)?`u:${me}:${k}`:k;
+const ld=(k,d)=>raw(kk(k),d);
+const sv=(k,v)=>{if(PER.has(k)&&!me)return;rawSv(kk(k),v)};
+if(!me)document.body.classList.add('nologin');
 let favs=ld('yt.favs2',[]),hist=ld('yt.hist2',[]),key=ld('yt.key','')||'AIzaSyBaV8G8j18akwgVmZ7K-ZfoD92uEpAlY-k',pos=ld('yt.pos',{}),cur=null,ctx=[],qi=-1,up=ld('yt.queue',[]).filter(v=>!v.auto),results=[],player=null,ready=false,pending=null;
 $('auto').checked=ld('yt.auto',true);
 const thumb=id=>`https://i.ytimg.com/vi/${id}/mqdefault.jpg`;
@@ -221,7 +243,7 @@ $('rl').addEventListener('click',()=>location.reload());
 // language switch (Lao / English): translates the page's own text, never video titles
 const D={'ຫຼິ້ນຕໍ່ອັດຕະໂນມັດ':'Autoplay','ກຳລັງຊອກ…':'Searching…','ກົດ ▶ ເພື່ອເປີດເຕັມຈໍ':'Tap ▶ to go full screen','ກົດ ☆ ເພື່ອບັນທຶກວິດີໂອທີ່ມັກ':'Tap ☆ to save videos you like','ຈັບລາກເພື່ອຍ້າຍ':'Drag to move','ຊອກ':'Search','ຊອກຫາ':'Search','ຊອກຫາ ຫຼື ວາງລິ້ງ YouTube':'Search or paste a YouTube link','ຍັງບໍ່ມີ':'Nothing yet',
 'ຍັງບໍ່ໄດ້ໃສ່ API key ສຳລັບຊອກຫາ (ເບິ່ງຕັ້ງຄ່າລຸ່ມສຸດ). ໃນຕອນນີ້ ວາງລິ້ງ YouTube ເພື່ອເບິ່ງໄດ້.':'No API key for search yet (see settings at the bottom). For now, paste a YouTube link to watch.','ຕັ້ງຄ່າການຊອກຫາ (YouTube API key)':'Search settings (YouTube API key)','ຕໍ່ໄປ ▶':'Next ▶','ຕໍ່ໄປ: ກົດ + ເພື່ອເພີ່ມ':'Up next: tap + to add','ທີ່ບັນທຶກໄວ້':'Saved','ບັນທຶກ':'Save','ປິດ':'Close','ຜົນການຊອກ':'Results','ລຶບ':'Delete','ວິດີໂອ':'Video','ເບິ່ງຫຼ້າສຸດ':'Recently watched','ເພີ່ມໃສ່ຄິວ':'Add to queue',
-'ເພື່ອຊອກຫາວິດີໂອໃນແອັບ, ໃສ່ API key ຂອງ YouTube Data API v3 (ຟຣີ, ສ້າງໄດ້ທີ່ console.cloud.google.com). ຖ້າບໍ່ມີ, ຍັງວາງລິ້ງເພື່ອເບິ່ງໄດ້ຕາມປົກກະຕິ.':'To search inside the app, enter a YouTube Data API v3 key (free, from console.cloud.google.com). Without one you can still paste links to watch.','ໂຫຼດໃໝ່':'Reload','ໂຫຼດເພີ່ມ':'Load more','▶ ຫຼິ້ນທັງໝົດ':'▶ Play all','★ ທີ່ບັນທຶກ':'★ Saved','★ ບັນທຶກແລ້ວ':'★ Saved','☆ ບັນທຶກໄວ້':'☆ Save','⛶ ເຕັມຈໍ':'⛶ Full screen','✕ ອອກຈາກເຕັມຈໍ':'✕ Exit full screen'};
+'ເພື່ອຊອກຫາວິດີໂອໃນແອັບ, ໃສ່ API key ຂອງ YouTube Data API v3 (ຟຣີ, ສ້າງໄດ້ທີ່ console.cloud.google.com). ຖ້າບໍ່ມີ, ຍັງວາງລິ້ງເພື່ອເບິ່ງໄດ້ຕາມປົກກະຕິ.':'To search inside the app, enter a YouTube Data API v3 key (free, from console.cloud.google.com). Without one you can still paste links to watch.','ໂຫຼດໃໝ່':'Reload','ໂຫຼດເພີ່ມ':'Load more','ເຂົ້າສູ່ລະບົບ':'Sign in','ກັບຄືນ':'Back','ສ້າງບັນຊີ':'Create account','+ ສ້າງບັນຊີໃໝ່':'+ New account','Passcode ອີກຄັ້ງ':'Passcode again','Passcode ບໍ່ຖືກ':'Wrong passcode','ກະລຸນາໃສ່ຊື່':'Please enter a name','ຊື່ນີ້ມີແລ້ວ':'That name is taken','Passcode ຕ້ອງເປັນຕົວເລກ 4 ໂຕ':'Passcode must be 4 digits','Passcode ທັງ 2 ຄັ້ງບໍ່ກົງກັນ':'Passcodes do not match','ອອກຈາກລະບົບ':'Sign out','ບັນຊີ':'Account','▶ ຫຼິ້ນທັງໝົດ':'▶ Play all','★ ທີ່ບັນທຶກ':'★ Saved','★ ບັນທຶກແລ້ວ':'★ Saved','☆ ບັນທຶກໄວ້':'☆ Save','⛶ ເຕັມຈໍ':'⛶ Full screen','✕ ອອກຈາກເຕັມຈໍ':'✕ Exit full screen'};
 const DP=[[/^ຕໍ່ໄປ \((\d+)\)$/,'Up next ($1)'],[/^★ ທີ່ບັນທຶກ \((\d+)\)$/,'★ Saved ($1)'],[/^ເພີ່ມໃສ່ຄິວແລ້ວ \((\d+)\)$/,'Added to queue ($1)'],[/^ຊອກບໍ່ໄດ້: /,'Search failed: ']];
 let lang=ld('yt.lang','lo');const orig=new WeakMap();
 function tr(x){if(lang==='lo')return x;const k=x.trim();if(D[k])return x.replace(k,D[k]);for(const[r,e]of DP)if(r.test(k))return x.replace(k,k.replace(r,e));return x}
@@ -234,6 +256,31 @@ let mo=new MutationObserver(ms=>{mo.disconnect();for(const m of ms){if(m.type===
 mo.observe(document.body,{childList:true,subtree:true,characterData:true});
 $('lang').addEventListener('click',()=>setLang(lang==='lo'?'en':'lo'));
 setLang(lang);
+// sign in / sign up
+async function hp(n,p){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('doytube|'+n.toLowerCase()+'|'+p));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+let pick='';
+function lgView(v){$('lgList').hidden=v!=='list';$('lgIn').hidden=v!=='in';$('lgNew').hidden=v!=='new';
+if(v==='list')$('lgList').innerHTML=users.map((u,i)=>`<button class="ub" type="button" data-u="${i}"><i>${esc(u.n[0].toUpperCase())}</i>${esc(u.n)}</button>`).join('')+'<button type="button" id="lgAdd">+ ສ້າງບັນຊີໃໝ່</button>';
+if(v==='in'){$('lgWho').textContent=pick;$('lgP').value='';$('lgE1').textContent='';setTimeout(()=>$('lgP').focus(),50)}
+if(v==='new'){$('nN').value=$('nP').value=$('nP2').value='';$('lgE2').textContent='';setTimeout(()=>$('nN').focus(),50)}}
+function lgShow(){$('lg').hidden=false;lgView(users.length?'list':'new')}
+$('lgList').addEventListener('click',e=>{const b=e.target.closest('[data-u]');if(b){pick=users[+b.dataset.u].n;lgView('in')}else if(e.target.closest('#lgAdd'))lgView('new')});
+$('lgBack').addEventListener('click',()=>lgView('list'));$('lgBack2').addEventListener('click',()=>lgView(users.length?'list':'new'));
+$('lgIn').addEventListener('submit',async e=>{e.preventDefault();const u=users.find(x=>x.n===pick);
+if(u&&u.h===await hp(pick,$('lgP').value)){rawSv('yt.me',pick);location.reload()}else{$('lgE1').textContent='Passcode ບໍ່ຖືກ';$('lgP').value=''}});
+$('lgP').addEventListener('input',e=>{if(e.target.value.length===4)$('lgIn').requestSubmit()});
+$('lgNew').addEventListener('submit',async e=>{e.preventDefault();const n=$('nN').value.trim(),p=$('nP').value,p2=$('nP2').value;
+if(!n)return $('lgE2').textContent='ກະລຸນາໃສ່ຊື່';
+if(users.some(u=>u.n.toLowerCase()===n.toLowerCase()))return $('lgE2').textContent='ຊື່ນີ້ມີແລ້ວ';
+if(!/^\d{4}$/.test(p))return $('lgE2').textContent='Passcode ຕ້ອງເປັນຕົວເລກ 4 ໂຕ';
+if(p!==p2)return $('lgE2').textContent='Passcode ທັງ 2 ຄັ້ງບໍ່ກົງກັນ';
+// the first account on this device keeps the videos saved before accounts existed
+if(!users.length)for(const k of PER){const v=localStorage.getItem(k);if(v!=null)try{localStorage.setItem(`u:${n}:${k}`,v)}catch{}}
+users.push({n,h:await hp(n,p)});rawSv('yt.users',users);rawSv('yt.me',n);location.reload()});
+$('who').textContent=me;$('who').hidden=!me;
+$('who').addEventListener('click',()=>{$('who').hidden=true;const b=document.createElement('button');b.className='g';b.type='button';b.id='lo';b.textContent='ອອກຈາກລະບົບ';b.style.height='44px';
+$('who').after(b);b.addEventListener('click',()=>{try{player?.pauseVideo?.()}catch{}rawSv('yt.me','');location.reload()});setTimeout(()=>{if(b.isConnected){b.remove();$('who').hidden=false}},4000)});
+if(!me)lgShow();
 let tt;function toast(m){let t=document.querySelector('.toast');if(!t){t=document.createElement('div');t.className='toast';document.body.append(t)}t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,1600)}
 // video lengths: cached; fetched in batches of 50 (1 quota unit per batch)
 let dur=ld('yt.dur',{}),durBusy=false;
