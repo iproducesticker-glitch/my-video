@@ -100,8 +100,7 @@ details input{margin:8px 0}
 </head>
 <body><div id="lg" hidden><div class="lgi">
 <img src="header-banner.jpg" alt="DoyTube Premium" class="lgb">
-<div id="lgList"></div>
-<form id="lgIn" hidden><h2 id="lgWho"></h2><input id="lgP" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="Passcode" aria-label="Passcode"><p class="err" id="lgE1"></p><button>ເຂົ້າສູ່ລະບົບ</button><button class="g" type="button" id="lgBack">ກັບຄືນ</button></form>
+<form id="lgIn" hidden><h2>ເຂົ້າສູ່ລະບົບ</h2><input id="lgN" maxlength="24" autocomplete="username" autocapitalize="off" placeholder="Name" aria-label="Name"><input id="lgP" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="Passcode" aria-label="Passcode"><p class="err" id="lgE1"></p><button>ເຂົ້າສູ່ລະບົບ</button><button class="g" type="button" id="lgBack">+ ສ້າງບັນຊີໃໝ່</button></form>
 <form id="lgNew" hidden><h2>ສ້າງບັນຊີ</h2><input id="nN" maxlength="24" autocomplete="off" placeholder="Name" aria-label="Name"><input id="nP" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="Passcode (4)" aria-label="Passcode"><input id="nP2" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="Passcode ອີກຄັ້ງ" aria-label="Passcode"><p class="err" id="lgE2"></p><button>ສ້າງບັນຊີ</button><button class="g" type="button" id="lgBack2">ກັບຄືນ</button></form>
 </div></div>
 <div class="w">
@@ -243,7 +242,7 @@ $('rl').addEventListener('click',()=>location.reload());
 // language switch (Lao / English): translates the page's own text, never video titles
 const D={'ຫຼິ້ນຕໍ່ອັດຕະໂນມັດ':'Autoplay','ກຳລັງຊອກ…':'Searching…','ກົດ ▶ ເພື່ອເປີດເຕັມຈໍ':'Tap ▶ to go full screen','ກົດ ☆ ເພື່ອບັນທຶກວິດີໂອທີ່ມັກ':'Tap ☆ to save videos you like','ຈັບລາກເພື່ອຍ້າຍ':'Drag to move','ຊອກ':'Search','ຊອກຫາ':'Search','ຊອກຫາ ຫຼື ວາງລິ້ງ YouTube':'Search or paste a YouTube link','ຍັງບໍ່ມີ':'Nothing yet',
 'ຍັງບໍ່ໄດ້ໃສ່ API key ສຳລັບຊອກຫາ (ເບິ່ງຕັ້ງຄ່າລຸ່ມສຸດ). ໃນຕອນນີ້ ວາງລິ້ງ YouTube ເພື່ອເບິ່ງໄດ້.':'No API key for search yet (see settings at the bottom). For now, paste a YouTube link to watch.','ຕັ້ງຄ່າການຊອກຫາ (YouTube API key)':'Search settings (YouTube API key)','ຕໍ່ໄປ ▶':'Next ▶','ຕໍ່ໄປ: ກົດ + ເພື່ອເພີ່ມ':'Up next: tap + to add','ທີ່ບັນທຶກໄວ້':'Saved','ບັນທຶກ':'Save','ປິດ':'Close','ຜົນການຊອກ':'Results','ລຶບ':'Delete','ວິດີໂອ':'Video','ເບິ່ງຫຼ້າສຸດ':'Recently watched','ເພີ່ມໃສ່ຄິວ':'Add to queue',
-'ເພື່ອຊອກຫາວິດີໂອໃນແອັບ, ໃສ່ API key ຂອງ YouTube Data API v3 (ຟຣີ, ສ້າງໄດ້ທີ່ console.cloud.google.com). ຖ້າບໍ່ມີ, ຍັງວາງລິ້ງເພື່ອເບິ່ງໄດ້ຕາມປົກກະຕິ.':'To search inside the app, enter a YouTube Data API v3 key (free, from console.cloud.google.com). Without one you can still paste links to watch.','ໂຫຼດໃໝ່':'Reload','ໂຫຼດເພີ່ມ':'Load more','ເຂົ້າສູ່ລະບົບ':'Sign in','ກັບຄືນ':'Back','ສ້າງບັນຊີ':'Create account','+ ສ້າງບັນຊີໃໝ່':'+ New account','Passcode ອີກຄັ້ງ':'Passcode again','Passcode ບໍ່ຖືກ':'Wrong passcode','ກະລຸນາໃສ່ຊື່':'Please enter a name','ຊື່ນີ້ມີແລ້ວ':'That name is taken','Passcode ຕ້ອງເປັນຕົວເລກ 4 ໂຕ':'Passcode must be 4 digits','Passcode ທັງ 2 ຄັ້ງບໍ່ກົງກັນ':'Passcodes do not match','ອອກຈາກລະບົບ':'Sign out','ບັນຊີ':'Account','▶ ຫຼິ້ນທັງໝົດ':'▶ Play all','★ ທີ່ບັນທຶກ':'★ Saved','★ ບັນທຶກແລ້ວ':'★ Saved','☆ ບັນທຶກໄວ້':'☆ Save','⛶ ເຕັມຈໍ':'⛶ Full screen','✕ ອອກຈາກເຕັມຈໍ':'✕ Exit full screen'};
+'ເພື່ອຊອກຫາວິດີໂອໃນແອັບ, ໃສ່ API key ຂອງ YouTube Data API v3 (ຟຣີ, ສ້າງໄດ້ທີ່ console.cloud.google.com). ຖ້າບໍ່ມີ, ຍັງວາງລິ້ງເພື່ອເບິ່ງໄດ້ຕາມປົກກະຕິ.':'To search inside the app, enter a YouTube Data API v3 key (free, from console.cloud.google.com). Without one you can still paste links to watch.','ໂຫຼດໃໝ່':'Reload','ໂຫຼດເພີ່ມ':'Load more','ເຂົ້າສູ່ລະບົບ':'Sign in','ບໍ່ພົບຊື່ນີ້':'Name not found','ກັບຄືນ':'Back','ສ້າງບັນຊີ':'Create account','+ ສ້າງບັນຊີໃໝ່':'+ New account','Passcode ອີກຄັ້ງ':'Passcode again','Passcode ບໍ່ຖືກ':'Wrong passcode','ກະລຸນາໃສ່ຊື່':'Please enter a name','ຊື່ນີ້ມີແລ້ວ':'That name is taken','Passcode ຕ້ອງເປັນຕົວເລກ 4 ໂຕ':'Passcode must be 4 digits','Passcode ທັງ 2 ຄັ້ງບໍ່ກົງກັນ':'Passcodes do not match','ອອກຈາກລະບົບ':'Sign out','ບັນຊີ':'Account','▶ ຫຼິ້ນທັງໝົດ':'▶ Play all','★ ທີ່ບັນທຶກ':'★ Saved','★ ບັນທຶກແລ້ວ':'★ Saved','☆ ບັນທຶກໄວ້':'☆ Save','⛶ ເຕັມຈໍ':'⛶ Full screen','✕ ອອກຈາກເຕັມຈໍ':'✕ Exit full screen'};
 const DP=[[/^ຕໍ່ໄປ \((\d+)\)$/,'Up next ($1)'],[/^★ ທີ່ບັນທຶກ \((\d+)\)$/,'★ Saved ($1)'],[/^ເພີ່ມໃສ່ຄິວແລ້ວ \((\d+)\)$/,'Added to queue ($1)'],[/^ຊອກບໍ່ໄດ້: /,'Search failed: ']];
 let lang=ld('yt.lang','lo');const orig=new WeakMap();
 function tr(x){if(lang==='lo')return x;const k=x.trim();if(D[k])return x.replace(k,D[k]);for(const[r,e]of DP)if(r.test(k))return x.replace(k,k.replace(r,e));return x}
@@ -258,17 +257,15 @@ $('lang').addEventListener('click',()=>setLang(lang==='lo'?'en':'lo'));
 setLang(lang);
 // sign in / sign up
 async function hp(n,p){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('doytube|'+n.toLowerCase()+'|'+p));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
-let pick='';
-function lgView(v){$('lgList').hidden=v!=='list';$('lgIn').hidden=v!=='in';$('lgNew').hidden=v!=='new';
-if(v==='list')$('lgList').innerHTML=users.map((u,i)=>`<button class="ub" type="button" data-u="${i}"><i>${esc(u.n[0].toUpperCase())}</i>${esc(u.n)}</button>`).join('')+'<button type="button" id="lgAdd">+ ສ້າງບັນຊີໃໝ່</button>';
-if(v==='in'){$('lgWho').textContent=pick;$('lgP').value='';$('lgE1').textContent='';setTimeout(()=>$('lgP').focus(),50)}
+function lgView(v){$('lgIn').hidden=v!=='in';$('lgNew').hidden=v!=='new';
+if(v==='in'){$('lgN').value=raw('yt.last','');$('lgP').value='';$('lgE1').textContent='';setTimeout(()=>($('lgN').value?$('lgP'):$('lgN')).focus(),50)}
 if(v==='new'){$('nN').value=$('nP').value=$('nP2').value='';$('lgE2').textContent='';setTimeout(()=>$('nN').focus(),50)}}
-function lgShow(){$('lg').hidden=false;lgView(users.length?'list':'new')}
-$('lgList').addEventListener('click',e=>{const b=e.target.closest('[data-u]');if(b){pick=users[+b.dataset.u].n;lgView('in')}else if(e.target.closest('#lgAdd'))lgView('new')});
-$('lgBack').addEventListener('click',()=>lgView('list'));$('lgBack2').addEventListener('click',()=>lgView(users.length?'list':'new'));
-$('lgIn').addEventListener('submit',async e=>{e.preventDefault();const u=users.find(x=>x.n===pick);
-if(u&&u.h===await hp(pick,$('lgP').value)){rawSv('yt.me',pick);location.reload()}else{$('lgE1').textContent='Passcode ບໍ່ຖືກ';$('lgP').value=''}});
-$('lgP').addEventListener('input',e=>{if(e.target.value.length===4)$('lgIn').requestSubmit()});
+function lgShow(){$('lg').hidden=false;lgView(users.length?'in':'new')}
+$('lgBack').addEventListener('click',()=>lgView('new'));$('lgBack2').addEventListener('click',()=>lgView(users.length?'in':'new'));
+$('lgIn').addEventListener('submit',async e=>{e.preventDefault();const t=$('lgN').value.trim().toLowerCase();const u=users.find(x=>x.n.toLowerCase()===t);
+if(!u){$('lgE1').textContent='ບໍ່ພົບຊື່ນີ້';return}
+if(u.h===await hp(u.n,$('lgP').value)){rawSv('yt.me',u.n);rawSv('yt.last',u.n);location.reload()}else{$('lgE1').textContent='Passcode ບໍ່ຖືກ';$('lgP').value=''}});
+$('lgP').addEventListener('input',e=>{if(e.target.value.length===4&&$('lgN').value.trim())$('lgIn').requestSubmit()});
 $('lgNew').addEventListener('submit',async e=>{e.preventDefault();const n=$('nN').value.trim(),p=$('nP').value,p2=$('nP2').value;
 if(!n)return $('lgE2').textContent='ກະລຸນາໃສ່ຊື່';
 if(users.some(u=>u.n.toLowerCase()===n.toLowerCase()))return $('lgE2').textContent='ຊື່ນີ້ມີແລ້ວ';
@@ -276,7 +273,7 @@ if(!/^\d{4}$/.test(p))return $('lgE2').textContent='Passcode ຕ້ອງເປ�
 if(p!==p2)return $('lgE2').textContent='Passcode ທັງ 2 ຄັ້ງບໍ່ກົງກັນ';
 // the first account on this device keeps the videos saved before accounts existed
 if(!users.length)for(const k of PER){const v=localStorage.getItem(k);if(v!=null)try{localStorage.setItem(`u:${n}:${k}`,v)}catch{}}
-users.push({n,h:await hp(n,p)});rawSv('yt.users',users);rawSv('yt.me',n);location.reload()});
+users.push({n,h:await hp(n,p)});rawSv('yt.users',users);rawSv('yt.me',n);rawSv('yt.last',n);location.reload()});
 $('who').textContent=me;$('who').hidden=!me;
 $('who').addEventListener('click',()=>{$('who').hidden=true;const b=document.createElement('button');b.className='g';b.type='button';b.id='lo';b.textContent='ອອກຈາກລະບົບ';b.style.height='44px';
 $('who').after(b);b.addEventListener('click',()=>{try{player?.pauseVideo?.()}catch{}rawSv('yt.me','');location.reload()});setTimeout(()=>{if(b.isConnected){b.remove();$('who').hidden=false}},4000)});
