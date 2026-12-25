@@ -74,6 +74,7 @@ body::before{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area
 body.full .player{position:fixed}}
 .du{position:absolute;right:5px;bottom:7px;background:#000c;color:#fff;font:600 12px/1 system-ui,sans-serif;padding:3px 5px;border-radius:5px;font-style:normal}
 .qi{position:relative;flex:none;display:block}.qi .du{right:3px;bottom:3px;font-size:11px}
+.more{display:block;width:100%;max-width:420px;margin:16px auto 0}
 .toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 24px);transform:translateX(-50%);background:#000d;color:#fff;padding:10px 16px;border-radius:12px;z-index:20;font-size:14px}
 .it em{position:absolute;left:0;bottom:0;height:4px;background:var(--red)}
 .it .imgw{position:relative;display:block}
@@ -220,7 +221,7 @@ $('rl').addEventListener('click',()=>location.reload());
 // language switch (Lao / English): translates the page's own text, never video titles
 const D={'ຫຼິ້ນຕໍ່ອັດຕະໂນມັດ':'Autoplay','ກຳລັງຊອກ…':'Searching…','ກົດ ▶ ເພື່ອເປີດເຕັມຈໍ':'Tap ▶ to go full screen','ກົດ ☆ ເພື່ອບັນທຶກວິດີໂອທີ່ມັກ':'Tap ☆ to save videos you like','ຈັບລາກເພື່ອຍ້າຍ':'Drag to move','ຊອກ':'Search','ຊອກຫາ':'Search','ຊອກຫາ ຫຼື ວາງລິ້ງ YouTube':'Search or paste a YouTube link','ຍັງບໍ່ມີ':'Nothing yet',
 'ຍັງບໍ່ໄດ້ໃສ່ API key ສຳລັບຊອກຫາ (ເບິ່ງຕັ້ງຄ່າລຸ່ມສຸດ). ໃນຕອນນີ້ ວາງລິ້ງ YouTube ເພື່ອເບິ່ງໄດ້.':'No API key for search yet (see settings at the bottom). For now, paste a YouTube link to watch.','ຕັ້ງຄ່າການຊອກຫາ (YouTube API key)':'Search settings (YouTube API key)','ຕໍ່ໄປ ▶':'Next ▶','ຕໍ່ໄປ: ກົດ + ເພື່ອເພີ່ມ':'Up next: tap + to add','ທີ່ບັນທຶກໄວ້':'Saved','ບັນທຶກ':'Save','ປິດ':'Close','ຜົນການຊອກ':'Results','ລຶບ':'Delete','ວິດີໂອ':'Video','ເບິ່ງຫຼ້າສຸດ':'Recently watched','ເພີ່ມໃສ່ຄິວ':'Add to queue',
-'ເພື່ອຊອກຫາວິດີໂອໃນແອັບ, ໃສ່ API key ຂອງ YouTube Data API v3 (ຟຣີ, ສ້າງໄດ້ທີ່ console.cloud.google.com). ຖ້າບໍ່ມີ, ຍັງວາງລິ້ງເພື່ອເບິ່ງໄດ້ຕາມປົກກະຕິ.':'To search inside the app, enter a YouTube Data API v3 key (free, from console.cloud.google.com). Without one you can still paste links to watch.','ໂຫຼດໃໝ່':'Reload','▶ ຫຼິ້ນທັງໝົດ':'▶ Play all','★ ທີ່ບັນທຶກ':'★ Saved','★ ບັນທຶກແລ້ວ':'★ Saved','☆ ບັນທຶກໄວ້':'☆ Save','⛶ ເຕັມຈໍ':'⛶ Full screen','✕ ອອກຈາກເຕັມຈໍ':'✕ Exit full screen'};
+'ເພື່ອຊອກຫາວິດີໂອໃນແອັບ, ໃສ່ API key ຂອງ YouTube Data API v3 (ຟຣີ, ສ້າງໄດ້ທີ່ console.cloud.google.com). ຖ້າບໍ່ມີ, ຍັງວາງລິ້ງເພື່ອເບິ່ງໄດ້ຕາມປົກກະຕິ.':'To search inside the app, enter a YouTube Data API v3 key (free, from console.cloud.google.com). Without one you can still paste links to watch.','ໂຫຼດໃໝ່':'Reload','ໂຫຼດເພີ່ມ':'Load more','▶ ຫຼິ້ນທັງໝົດ':'▶ Play all','★ ທີ່ບັນທຶກ':'★ Saved','★ ບັນທຶກແລ້ວ':'★ Saved','☆ ບັນທຶກໄວ້':'☆ Save','⛶ ເຕັມຈໍ':'⛶ Full screen','✕ ອອກຈາກເຕັມຈໍ':'✕ Exit full screen'};
 const DP=[[/^ຕໍ່ໄປ \((\d+)\)$/,'Up next ($1)'],[/^★ ທີ່ບັນທຶກ \((\d+)\)$/,'★ Saved ($1)'],[/^ເພີ່ມໃສ່ຄິວແລ້ວ \((\d+)\)$/,'Added to queue ($1)'],[/^ຊອກບໍ່ໄດ້: /,'Search failed: ']];
 let lang=ld('yt.lang','lo');const orig=new WeakMap();
 function tr(x){if(lang==='lo')return x;const k=x.trim();if(D[k])return x.replace(k,D[k]);for(const[r,e]of DP)if(r.test(k))return x.replace(k,k.replace(r,e));return x}
@@ -252,14 +253,17 @@ function draw(){$('fopen').textContent=`★ ທີ່ບັນທຶກ (${favs.
 $('favs').innerHTML=favs.length?favs.map((v,i)=>card(v,i,'f')).join(''):'<p class="mut">ກົດ ☆ ເພື່ອບັນທຶກວິດີໂອທີ່ມັກ</p>';
 $('hist').innerHTML=hist.length?hist.map((v,i)=>card(v,i,'h')).join(''):'<p class="mut">ຍັງບໍ່ມີ</p>';setTimeout(fillDur,0)}
 function upFav(){const on=cur&&favs.some(f=>f.id===cur.id&&f.list===cur.list);$('fav').textContent=on?'★ ບັນທຶກແລ້ວ':'☆ ບັນທຶກໄວ້'}
-async function search(q){
+let sq='',stok='';
+async function search(q,more){
 if(!key){$('res').innerHTML='<p class="mut">ຍັງບໍ່ໄດ້ໃສ່ API key ສຳລັບຊອກຫາ (ເບິ່ງຕັ້ງຄ່າລຸ່ມສຸດ). ໃນຕອນນີ້ ວາງລິ້ງ YouTube ເພື່ອເບິ່ງໄດ້.</p>';$('kd').open=true;return}
-$('res').innerHTML='<p class="mut">ກຳລັງຊອກ…</p>';
-try{const r=await fetch(`https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&maxResults=20&q=${encodeURIComponent(q)}&key=${encodeURIComponent(key)}`);const j=await r.json();
+if(!more){sq=q;stok='';results=[];$('res').innerHTML='<p class="mut">ກຳລັງຊອກ…</p>'}else{const b=$('more');if(b){b.disabled=true;b.textContent='ກຳລັງຊອກ…'}}
+try{const r=await fetch(`https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&maxResults=50&q=${encodeURIComponent(sq)}${more&&stok?'&pageToken='+encodeURIComponent(stok):''}&key=${encodeURIComponent(key)}`);const j=await r.json();
 if(j.error)throw new Error(j.error.message);
-results=j.items.map(x=>({id:x.id.videoId,title:new DOMParser().parseFromString(x.snippet.title,'text/html').body.textContent}));
-$('res').innerHTML=`<h2>ຜົນການຊອກ</h2><div class="grid">${results.map((v,i)=>card(v,i,'r')).join('')}</div>`;fillDur()}
-catch(e){$('res').innerHTML=`<p class="mut">ຊອກບໍ່ໄດ້: ${esc(e.message)}</p>`}}
+stok=j.nextPageToken||'';const have=new Set(results.map(v=>v.id));
+results=results.concat(j.items.map(x=>({id:x.id.videoId,title:new DOMParser().parseFromString(x.snippet.title,'text/html').body.textContent})).filter(v=>v.id&&!have.has(v.id)&&have.add(v.id)));
+$('res').innerHTML=`<h2>ຜົນການຊອກ</h2><div class="grid">${results.map((v,i)=>card(v,i,'r')).join('')}</div>${stok?'<button class="g more" id="more" type="button">ໂຫຼດເພີ່ມ</button>':''}`;fillDur()}
+catch(e){if(more){const b=$('more');if(b){b.disabled=false;b.textContent='ໂຫຼດເພີ່ມ'}toast('ຊອກບໍ່ໄດ້: '+e.message)}else $('res').innerHTML=`<p class="mut">ຊອກບໍ່ໄດ້: ${esc(e.message)}</p>`}}
+document.addEventListener('click',e=>{if(e.target.closest('#more'))search(sq,true)});
 // full screen: native where allowed, else fill the screen
 function full(on){
 // iPhone: reopen the video in the iPhone's own full-screen player (has the PiP button)
