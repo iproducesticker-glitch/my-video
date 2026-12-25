@@ -59,7 +59,7 @@ body.full #exit{display:block}
 #sg li b{flex:none;width:36px;height:36px;display:grid;place-items:center;color:var(--mut);font-weight:400;border-radius:8px}
 #sg li i{font-style:normal;color:var(--mut);width:18px;flex:none;text-align:center}
 header h1{flex:1;min-width:0}
-#fopen{height:44px;padding:0 14px}#rl{height:44px;width:44px;padding:0;font-size:20px}
+#fopen{height:44px;padding:0 14px}#lang{height:44px;padding:0 10px;font-size:14px}#rl{height:44px;width:44px;padding:0;font-size:20px}
 #fp{position:fixed;inset:0;z-index:12;background:var(--bg);overflow:auto;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 .fpi{max-width:1240px;margin:0 auto;padding:12px 12px 40px}
 .fpt{display:flex;align-items:center;gap:8px;position:sticky;top:0;background:var(--bg);padding:8px 0;z-index:2}
@@ -89,7 +89,7 @@ details input{margin:8px 0}
 </style>
 </head>
 <body><div class="w">
-<header><h1 style="display:flex;flex:1;margin:0"><img src="header-banner.jpg" alt="DoyTube Premium" style="height:60px;width:auto;max-width:100%;border-radius:12px;display:block"></h1><button class="g" id="rl" type="button" aria-label="ໂຫຼດໃໝ່">↻</button><button class="g" id="fopen" type="button">★ ທີ່ບັນທຶກ</button></header>
+<header><h1 style="display:flex;flex:1;margin:0"><img src="header-banner.jpg" alt="DoyTube Premium" style="height:60px;width:auto;max-width:100%;border-radius:12px;display:block"></h1><button class="g" id="lang" type="button" aria-label="Language">EN</button><button class="g" id="rl" type="button" aria-label="ໂຫຼດໃໝ່">↻</button><button class="g" id="fopen" type="button">★ ທີ່ບັນທຶກ</button></header>
 <form id="sf"><div class="sw"><input id="q" type="search" role="combobox" aria-controls="sg" aria-expanded="false" placeholder="ຊອກຫາ ຫຼື ວາງລິ້ງ YouTube" enterkeyhint="search" autocomplete="off" aria-label="ຊອກຫາ"><ul id="sg" role="listbox" hidden></ul></div><button>ຊອກ</button></form>
 <div class="stage"><div><div class="player" id="pl"><div id="yt"></div></div>
 <div class="bar" id="act" hidden><p id="nowt"></p><button class="g" id="fav" type="button">☆ ບັນທຶກໄວ້</button><button class="g" id="fs" type="button">⛶ ເຕັມຈໍ</button><button class="g" id="nx" type="button">ຕໍ່ໄປ ▶</button><label><input type="checkbox" id="auto" checked> ຫຼິ້ນຕໍ່ອັດຕະໂນມັດ</label></div>
@@ -217,6 +217,22 @@ ind.style.transform=`translateY(${Math.min(d*.5,80)-70}px) rotate(${k*270}deg)`;
 addEventListener('touchend',()=>{if(!p)return;const go=p.d>=TH;p=null;
 if(go){ind.style.transform='translateY(20px)';location.reload()}else{ind.style.transition='transform .2s';ind.style.transform='';setTimeout(()=>ind.style.transition='',200);ind.classList.remove('go')}});}
 $('rl').addEventListener('click',()=>location.reload());
+// language switch (Lao / English): translates the page's own text, never video titles
+const D={'ຫຼິ້ນຕໍ່ອັດຕະໂນມັດ':'Autoplay','ກຳລັງຊອກ…':'Searching…','ກົດ ▶ ເພື່ອເປີດເຕັມຈໍ':'Tap ▶ to go full screen','ກົດ ☆ ເພື່ອບັນທຶກວິດີໂອທີ່ມັກ':'Tap ☆ to save videos you like','ຈັບລາກເພື່ອຍ້າຍ':'Drag to move','ຊອກ':'Search','ຊອກຫາ':'Search','ຊອກຫາ ຫຼື ວາງລິ້ງ YouTube':'Search or paste a YouTube link','ຍັງບໍ່ມີ':'Nothing yet',
+'ຍັງບໍ່ໄດ້ໃສ່ API key ສຳລັບຊອກຫາ (ເບິ່ງຕັ້ງຄ່າລຸ່ມສຸດ). ໃນຕອນນີ້ ວາງລິ້ງ YouTube ເພື່ອເບິ່ງໄດ້.':'No API key for search yet (see settings at the bottom). For now, paste a YouTube link to watch.','ຕັ້ງຄ່າການຊອກຫາ (YouTube API key)':'Search settings (YouTube API key)','ຕໍ່ໄປ ▶':'Next ▶','ຕໍ່ໄປ: ກົດ + ເພື່ອເພີ່ມ':'Up next: tap + to add','ທີ່ບັນທຶກໄວ້':'Saved','ບັນທຶກ':'Save','ປິດ':'Close','ຜົນການຊອກ':'Results','ລຶບ':'Delete','ວິດີໂອ':'Video','ເບິ່ງຫຼ້າສຸດ':'Recently watched','ເພີ່ມໃສ່ຄິວ':'Add to queue',
+'ເພື່ອຊອກຫາວິດີໂອໃນແອັບ, ໃສ່ API key ຂອງ YouTube Data API v3 (ຟຣີ, ສ້າງໄດ້ທີ່ console.cloud.google.com). ຖ້າບໍ່ມີ, ຍັງວາງລິ້ງເພື່ອເບິ່ງໄດ້ຕາມປົກກະຕິ.':'To search inside the app, enter a YouTube Data API v3 key (free, from console.cloud.google.com). Without one you can still paste links to watch.','ໂຫຼດໃໝ່':'Reload','▶ ຫຼິ້ນທັງໝົດ':'▶ Play all','★ ທີ່ບັນທຶກ':'★ Saved','★ ບັນທຶກແລ້ວ':'★ Saved','☆ ບັນທຶກໄວ້':'☆ Save','⛶ ເຕັມຈໍ':'⛶ Full screen','✕ ອອກຈາກເຕັມຈໍ':'✕ Exit full screen'};
+const DP=[[/^ຕໍ່ໄປ \((\d+)\)$/,'Up next ($1)'],[/^★ ທີ່ບັນທຶກ \((\d+)\)$/,'★ Saved ($1)'],[/^ເພີ່ມໃສ່ຄິວແລ້ວ \((\d+)\)$/,'Added to queue ($1)'],[/^ຊອກບໍ່ໄດ້: /,'Search failed: ']];
+let lang=ld('yt.lang','lo');const orig=new WeakMap();
+function tr(x){if(lang==='lo')return x;const k=x.trim();if(D[k])return x.replace(k,D[k]);for(const[r,e]of DP)if(r.test(k))return x.replace(k,k.replace(r,e));return x}
+function trNode(n){if(n.nodeType===3){if(!/[\u0E80-\u0EFF]/.test(n.data)&&!orig.has(n))return;if(!orig.has(n))orig.set(n,n.data);const t=tr(orig.get(n));if(n.data!==t)n.data=t;return}
+if(n.nodeType!==1||n.closest?.('#nowt,.it span:not(.imgw),#ql .t,#sg span'))return;
+for(const a of['placeholder','aria-label']){const v=n.getAttribute(a);if(v==null)continue;const ok='data-lo-'+a;if(!n.hasAttribute(ok)){if(!/[\u0E80-\u0EFF]/.test(v))continue;n.setAttribute(ok,v)}const t=tr(n.getAttribute(ok));if(v!==t)n.setAttribute(a,t)}
+for(const c of n.childNodes)trNode(c)}
+function setLang(l){lang=l;sv('yt.lang',l);document.documentElement.lang=l;mo.disconnect();$('lang').textContent=l==='lo'?'EN':'ລາວ';trNode(document.body);mo.takeRecords();mo.observe(document.body,{childList:true,subtree:true,characterData:true})}
+let mo=new MutationObserver(ms=>{mo.disconnect();for(const m of ms){if(m.type==='characterData'){orig.delete(m.target);trNode(m.target)}else m.addedNodes.forEach(trNode)}mo.observe(document.body,{childList:true,subtree:true,characterData:true})});
+mo.observe(document.body,{childList:true,subtree:true,characterData:true});
+$('lang').addEventListener('click',()=>setLang(lang==='lo'?'en':'lo'));
+setLang(lang);
 let tt;function toast(m){let t=document.querySelector('.toast');if(!t){t=document.createElement('div');t.className='toast';document.body.append(t)}t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,1600)}
 // video lengths: cached; fetched in batches of 50 (1 quota unit per batch)
 let dur=ld('yt.dur',{}),durBusy=false;
