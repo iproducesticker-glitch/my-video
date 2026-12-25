@@ -122,7 +122,7 @@ const isPhone=/iPhone|iPod/.test(navigator.userAgent);let inl=1;
 function mk(v,start,pi){if(player){try{player.destroy()}catch{}player=null}
 if(!$('yt')){const d=document.createElement('div');d.id='yt';$('pl').prepend(d)}inl=pi;
 player=new YT.Player('yt',{width:'100%',height:'100%',host:'https://www.youtube-nocookie.com',
-playerVars:{autoplay:1,cc_load_policy:0,iv_load_policy:3,playsinline:pi,rel:0,start,origin:location.origin,...(v.list?{listType:'playlist',list:v.list}:{})},
+playerVars:{autoplay:1,cc_load_policy:0,iv_load_policy:3,playsinline:pi,rel:0,hl:lang==='en'?'en':'lo',start,origin:location.origin,...(v.list?{listType:'playlist',list:v.list}:{})},
 videoId:v.id||undefined,events:{onReady:e=>e.target.playVideo(),onStateChange:onState}})}
 function load(v){
 if(!ready){pending=v;return}
@@ -151,7 +151,7 @@ function next(){if(up.length){const v=up.shift();saveQ();play(v);return}
 const i=qi+1;if(qi<0||i>=ctx.length)return;const v=ctx[i];if(v)play(v,ctx,i)}
 function saveQ(){sv('yt.queue',up);drawQ();setNx()}
 function drawQ(){$('qw').hidden=!(up.length||cur);$('qh').textContent=up.length?`ຕໍ່ໄປ (${up.length})`:'ຕໍ່ໄປ: ກົດ + ເພື່ອເພີ່ມ';
-$('ql').innerHTML=up.map((v,i)=>`<li${v.auto?' class="auto"':''}><span class="qi"><img src="${v.id?thumb(v.id):''}" alt="">${dB(v.id)}</span><button class="t" type="button" data-qp="${i}">${esc(v.title||'ວິດີໂອ')}</button><span class="hd" data-qd="${i}" aria-label="ຈັບລາກເພື່ອຍ້າຍ">☰</span><button class="m" type="button" data-qx="${i}" aria-label="ລຶບ">✕</button></li>`).join('')}
+$('ql').innerHTML=up.map((v,i)=>`<li${v.auto?' class="auto"':''}><span class="qi"><img src="${v.id?thumb(v.id):''}" alt="">${dB(v.id)}</span><button class="t" type="button" data-qp="${i}">${esc(v.title||(lang==='en'?'Video':'ວິດີໂອ'))}</button><span class="hd" data-qd="${i}" aria-label="ຈັບລາກເພື່ອຍ້າຍ">☰</span><button class="m" type="button" data-qx="${i}" aria-label="ລຶບ">✕</button></li>`).join('')}
 // search suggestions
 let qs=ld('yt.qs',[]),sgx=ld('yt.sgx',[]),sgi=-1,sgItems=[],sgT,sgN=0;
 function sgShow(list){sgItems=list;sgi=-1;const u=$('sg');
@@ -163,7 +163,7 @@ const out=[];for(const x of a)if(!sgx.includes(x)&&(!t||x.toLowerCase().includes
 function sgFetch(t){const n=++sgN,cb='__sg'+n;
 window[cb]=d=>{delete window[cb];sc.remove();if(n!==sgN||$('q').value.trim()!==t)return;
 const loc=sgLocal(t);const rem=(d[1]||[]).map(x=>({t:Array.isArray(x)?x[0]:x})).filter(x=>!loc.some(l=>l.t===x.t));sgShow([...loc,...rem].slice(0,10))};
-const sc=document.createElement('script');sc.src=`https://suggestqueries.google.com/complete/search?client=youtube&ds=yt&ie=utf-8&oe=utf-8&q=${encodeURIComponent(t)}&callback=${cb}`;
+const sc=document.createElement('script');sc.src=`https://suggestqueries.google.com/complete/search?client=youtube&ds=yt&hl=${lang==='en'?'en':'lo'}&ie=utf-8&oe=utf-8&q=${encodeURIComponent(t)}&callback=${cb}`;
 sc.onerror=()=>{delete window[cb];sc.remove()};document.head.append(sc)}
 $('q').addEventListener('input',()=>{const t=$('q').value.trim();clearTimeout(sgT);
 if(!t||parse(t)){sgShow(t?[]:sgLocal(''));return}sgShow(sgLocal(t));sgT=setTimeout(()=>sgFetch(t),180)});
@@ -228,7 +228,7 @@ function trNode(n){if(n.nodeType===3){if(!/[\u0E80-\u0EFF]/.test(n.data)&&!orig.
 if(n.nodeType!==1||n.closest?.('#nowt,.it span:not(.imgw),#ql .t,#sg span'))return;
 for(const a of['placeholder','aria-label']){const v=n.getAttribute(a);if(v==null)continue;const ok='data-lo-'+a;if(!n.hasAttribute(ok)){if(!/[\u0E80-\u0EFF]/.test(v))continue;n.setAttribute(ok,v)}const t=tr(n.getAttribute(ok));if(v!==t)n.setAttribute(a,t)}
 for(const c of n.childNodes)trNode(c)}
-function setLang(l){lang=l;sv('yt.lang',l);document.documentElement.lang=l;mo.disconnect();$('lang').textContent=l==='lo'?'EN':'ລາວ';trNode(document.body);mo.takeRecords();mo.observe(document.body,{childList:true,subtree:true,characterData:true})}
+function setLang(l){const ch=lang!==l;lang=l;if(ch){draw();drawQ()}sv('yt.lang',l);document.documentElement.lang=l;mo.disconnect();$('lang').textContent=l==='lo'?'EN':'LAO';trNode(document.body);mo.takeRecords();mo.observe(document.body,{childList:true,subtree:true,characterData:true})}
 let mo=new MutationObserver(ms=>{mo.disconnect();for(const m of ms){if(m.type==='characterData'){orig.delete(m.target);trNode(m.target)}else m.addedNodes.forEach(trNode)}mo.observe(document.body,{childList:true,subtree:true,characterData:true})});
 mo.observe(document.body,{childList:true,subtree:true,characterData:true});
 $('lang').addEventListener('click',()=>setLang(lang==='lo'?'en':'lo'));
@@ -247,7 +247,7 @@ const ks=Object.keys(dur);for(const k of ks.slice(0,Math.max(0,ks.length-1000)))
 durBusy=false}
 function redrawAll(){draw();drawQ();if(results.length&&$('res').querySelector('.grid'))$('res').querySelector('.grid').innerHTML=results.map((v,i)=>card(v,i,'r')).join('')}
 function card(v,i,kind){const p=v.id&&pos[v.id]&&pos[v.id].d?Math.min(100,pos[v.id].t/pos[v.id].d*100):0;
-return `<button class="it" type="button" data-k="${kind}" data-i="${i}"><span class="imgw"><img loading="lazy" src="${v.id?thumb(v.id):''}" alt="">${dB(v.id)}${p?`<em style="width:${p.toFixed(1)}%"></em>`:''}</span><span>${esc(v.title||(v.list?'Playlist':'ວິດີໂອ'))}</span>${v.id?`<b class="ad" data-add="${kind}" data-i="${i}" aria-label="ເພີ່ມໃສ່ຄິວ">+</b>`:''}${kind!=='r'?`<b class="x" data-del="${kind}" data-i="${i}" aria-label="ລຶບ">×</b>`:''}</button>`}
+return `<button class="it" type="button" data-k="${kind}" data-i="${i}"><span class="imgw"><img loading="lazy" src="${v.id?thumb(v.id):''}" alt="">${dB(v.id)}${p?`<em style="width:${p.toFixed(1)}%"></em>`:''}</span><span>${esc(v.title||(v.list?'Playlist':(lang==='en'?'Video':'ວິດີໂອ')))}</span>${v.id?`<b class="ad" data-add="${kind}" data-i="${i}" aria-label="ເພີ່ມໃສ່ຄິວ">+</b>`:''}${kind!=='r'?`<b class="x" data-del="${kind}" data-i="${i}" aria-label="ລຶບ">×</b>`:''}</button>`}
 function draw(){$('fopen').textContent=`★ ທີ່ບັນທຶກ (${favs.length})`;$('fall').hidden=!favs.length;
 $('favs').innerHTML=favs.length?favs.map((v,i)=>card(v,i,'f')).join(''):'<p class="mut">ກົດ ☆ ເພື່ອບັນທຶກວິດີໂອທີ່ມັກ</p>';
 $('hist').innerHTML=hist.length?hist.map((v,i)=>card(v,i,'h')).join(''):'<p class="mut">ຍັງບໍ່ມີ</p>';setTimeout(fillDur,0)}
