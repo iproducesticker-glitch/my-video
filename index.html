@@ -261,7 +261,7 @@ function lgView(v){$('lgIn').hidden=v!=='in';$('lgNew').hidden=v!=='new';
 if(v==='in'){$('lgN').value=raw('yt.last','');$('lgP').value='';$('lgE1').textContent='';setTimeout(()=>($('lgN').value?$('lgP'):$('lgN')).focus(),50)}
 if(v==='new'){$('nN').value=$('nP').value=$('nP2').value='';$('lgE2').textContent='';setTimeout(()=>$('nN').focus(),50)}}
 // ---- cloud accounts (Firebase). Without FB config the app keeps accounts on this device only.
-const FB=null; // filled in once the Firebase project exists
+const FB={apiKey:"AIzaSyBtkCxclWW-rTUxlrqnjzCVEHhWVlsYY80",authDomain:"my-video-518214.firebaseapp.com",projectId:"my-video-518214",storageBucket:"my-video-518214.firebasestorage.app",messagingSenderId:"549507183538",appId:"1:549507183538:web:c1e54c3c29d0025233eaab"};
 let fb=null,fbUser=null,pushT;
 const em=n=>'u'+[...new TextEncoder().encode(n.trim().toLowerCase())].map(x=>x.toString(16).padStart(2,'0')).join('')+'@doytube.app';
 const pw=p=>'doytube:'+p;
