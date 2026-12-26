@@ -128,7 +128,7 @@ const PER=new Set(['yt.favs2','yt.hist2','yt.queue','yt.pos','yt.qs','yt.sgx']);
 const users=raw('yt.users',[]);let me=raw('yt.me','');if(!users.some(u=>u.n===me))me='';
 const kk=k=>PER.has(k)?`u:${me}:${k}`:k;
 const ld=(k,d)=>raw(kk(k),d);
-const sv=(k,v)=>{if(PER.has(k)&&!me)return;rawSv(kk(k),v)};
+const sv=(k,v)=>{if(PER.has(k)&&!me)return;rawSv(kk(k),v);if(PER.has(k)&&k!=='yt.pos')window.__push?.()};
 if(!me)document.body.classList.add('nologin');
 let favs=ld('yt.favs2',[]),hist=ld('yt.hist2',[]),key=ld('yt.key','')||'AIzaSyBaV8G8j18akwgVmZ7K-ZfoD92uEpAlY-k',pos=ld('yt.pos',{}),cur=null,ctx=[],qi=-1,up=ld('yt.queue',[]).filter(v=>!v.auto),results=[],player=null,ready=false,pending=null;
 $('auto').checked=ld('yt.auto',true);
@@ -242,7 +242,7 @@ $('rl').addEventListener('click',()=>location.reload());
 // language switch (Lao / English): translates the page's own text, never video titles
 const D={'ຫຼິ້ນຕໍ່ອັດຕະໂນມັດ':'Autoplay','ກຳລັງຊອກ…':'Searching…','ກົດ ▶ ເພື່ອເປີດເຕັມຈໍ':'Tap ▶ to go full screen','ກົດ ☆ ເພື່ອບັນທຶກວິດີໂອທີ່ມັກ':'Tap ☆ to save videos you like','ຈັບລາກເພື່ອຍ້າຍ':'Drag to move','ຊອກ':'Search','ຊອກຫາ':'Search','ຊອກຫາ ຫຼື ວາງລິ້ງ YouTube':'Search or paste a YouTube link','ຍັງບໍ່ມີ':'Nothing yet',
 'ຍັງບໍ່ໄດ້ໃສ່ API key ສຳລັບຊອກຫາ (ເບິ່ງຕັ້ງຄ່າລຸ່ມສຸດ). ໃນຕອນນີ້ ວາງລິ້ງ YouTube ເພື່ອເບິ່ງໄດ້.':'No API key for search yet (see settings at the bottom). For now, paste a YouTube link to watch.','ຕັ້ງຄ່າການຊອກຫາ (YouTube API key)':'Search settings (YouTube API key)','ຕໍ່ໄປ ▶':'Next ▶','ຕໍ່ໄປ: ກົດ + ເພື່ອເພີ່ມ':'Up next: tap + to add','ທີ່ບັນທຶກໄວ້':'Saved','ບັນທຶກ':'Save','ປິດ':'Close','ຜົນການຊອກ':'Results','ລຶບ':'Delete','ວິດີໂອ':'Video','ເບິ່ງຫຼ້າສຸດ':'Recently watched','ເພີ່ມໃສ່ຄິວ':'Add to queue',
-'ເພື່ອຊອກຫາວິດີໂອໃນແອັບ, ໃສ່ API key ຂອງ YouTube Data API v3 (ຟຣີ, ສ້າງໄດ້ທີ່ console.cloud.google.com). ຖ້າບໍ່ມີ, ຍັງວາງລິ້ງເພື່ອເບິ່ງໄດ້ຕາມປົກກະຕິ.':'To search inside the app, enter a YouTube Data API v3 key (free, from console.cloud.google.com). Without one you can still paste links to watch.','ໂຫຼດໃໝ່':'Reload','ໂຫຼດເພີ່ມ':'Load more','ເຂົ້າສູ່ລະບົບ':'Sign in','ບໍ່ພົບຊື່ນີ້':'Name not found','ກັບຄືນ':'Back','ສ້າງບັນຊີ':'Create account','+ ສ້າງບັນຊີໃໝ່':'+ New account','Passcode ອີກຄັ້ງ':'Passcode again','Passcode ບໍ່ຖືກ':'Wrong passcode','ກະລຸນາໃສ່ຊື່':'Please enter a name','ຊື່ນີ້ມີແລ້ວ':'That name is taken','Passcode ຕ້ອງເປັນຕົວເລກ 4 ໂຕ':'Passcode must be 4 digits','Passcode ທັງ 2 ຄັ້ງບໍ່ກົງກັນ':'Passcodes do not match','ອອກຈາກລະບົບ':'Sign out','ບັນຊີ':'Account','▶ ຫຼິ້ນທັງໝົດ':'▶ Play all','★ ທີ່ບັນທຶກ':'★ Saved','★ ບັນທຶກແລ້ວ':'★ Saved','☆ ບັນທຶກໄວ້':'☆ Save','⛶ ເຕັມຈໍ':'⛶ Full screen','✕ ອອກຈາກເຕັມຈໍ':'✕ Exit full screen'};
+'ເພື່ອຊອກຫາວິດີໂອໃນແອັບ, ໃສ່ API key ຂອງ YouTube Data API v3 (ຟຣີ, ສ້າງໄດ້ທີ່ console.cloud.google.com). ຖ້າບໍ່ມີ, ຍັງວາງລິ້ງເພື່ອເບິ່ງໄດ້ຕາມປົກກະຕິ.':'To search inside the app, enter a YouTube Data API v3 key (free, from console.cloud.google.com). Without one you can still paste links to watch.','ໂຫຼດໃໝ່':'Reload','ໂຫຼດເພີ່ມ':'Load more','ເຂົ້າສູ່ລະບົບ':'Sign in','ບໍ່ພົບຊື່ນີ້':'Name not found','ລອງຫຼາຍເທື່ອເກີນໄປ, ລໍຖ້າບຶດໜຶ່ງ':'Too many tries, please wait a moment','ບໍ່ມີອິນເຕີເນັດ':'No internet connection','ຊື່ ຫຼື Passcode ບໍ່ຖືກ':'Wrong name or passcode','ເກີດຂໍ້ຜິດພາດ, ລອງໃໝ່':'Something went wrong, try again','ກັບຄືນ':'Back','ສ້າງບັນຊີ':'Create account','+ ສ້າງບັນຊີໃໝ່':'+ New account','Passcode ອີກຄັ້ງ':'Passcode again','Passcode ບໍ່ຖືກ':'Wrong passcode','ກະລຸນາໃສ່ຊື່':'Please enter a name','ຊື່ນີ້ມີແລ້ວ':'That name is taken','Passcode ຕ້ອງເປັນຕົວເລກ 4 ໂຕ':'Passcode must be 4 digits','Passcode ທັງ 2 ຄັ້ງບໍ່ກົງກັນ':'Passcodes do not match','ອອກຈາກລະບົບ':'Sign out','ບັນຊີ':'Account','▶ ຫຼິ້ນທັງໝົດ':'▶ Play all','★ ທີ່ບັນທຶກ':'★ Saved','★ ບັນທຶກແລ້ວ':'★ Saved','☆ ບັນທຶກໄວ້':'☆ Save','⛶ ເຕັມຈໍ':'⛶ Full screen','✕ ອອກຈາກເຕັມຈໍ':'✕ Exit full screen'};
 const DP=[[/^ຕໍ່ໄປ \((\d+)\)$/,'Up next ($1)'],[/^★ ທີ່ບັນທຶກ \((\d+)\)$/,'★ Saved ($1)'],[/^ເພີ່ມໃສ່ຄິວແລ້ວ \((\d+)\)$/,'Added to queue ($1)'],[/^ຊອກບໍ່ໄດ້: /,'Search failed: ']];
 let lang=ld('yt.lang','lo');const orig=new WeakMap();
 function tr(x){if(lang==='lo')return x;const k=x.trim();if(D[k])return x.replace(k,D[k]);for(const[r,e]of DP)if(r.test(k))return x.replace(k,k.replace(r,e));return x}
@@ -260,24 +260,56 @@ async function hp(n,p){const b=await crypto.subtle.digest('SHA-256',new TextEnco
 function lgView(v){$('lgIn').hidden=v!=='in';$('lgNew').hidden=v!=='new';
 if(v==='in'){$('lgN').value=raw('yt.last','');$('lgP').value='';$('lgE1').textContent='';setTimeout(()=>($('lgN').value?$('lgP'):$('lgN')).focus(),50)}
 if(v==='new'){$('nN').value=$('nP').value=$('nP2').value='';$('lgE2').textContent='';setTimeout(()=>$('nN').focus(),50)}}
-function lgShow(){$('lg').hidden=false;lgView(users.length?'in':'new')}
-$('lgBack').addEventListener('click',()=>lgView('new'));$('lgBack2').addEventListener('click',()=>lgView(users.length?'in':'new'));
-$('lgIn').addEventListener('submit',async e=>{e.preventDefault();const t=$('lgN').value.trim().toLowerCase();const u=users.find(x=>x.n.toLowerCase()===t);
-if(!u){$('lgE1').textContent='ບໍ່ພົບຊື່ນີ້';return}
-if(u.h===await hp(u.n,$('lgP').value)){rawSv('yt.me',u.n);rawSv('yt.last',u.n);location.reload()}else{$('lgE1').textContent='Passcode ບໍ່ຖືກ';$('lgP').value=''}});
+// ---- cloud accounts (Firebase). Without FB config the app keeps accounts on this device only.
+const FB=null; // filled in once the Firebase project exists
+let fb=null,fbUser=null,pushT;
+const em=n=>'u'+[...new TextEncoder().encode(n.trim().toLowerCase())].map(x=>x.toString(16).padStart(2,'0')).join('')+'@doytube.app';
+const pw=p=>'doytube:'+p;
+async function fbInit(){if(!FB)return null;if(fb)return fb;const V='10.14.1',G=`https://www.gstatic.com/firebasejs/${V}/`;
+const[A,U,F]=await Promise.all([import(G+'firebase-app.js'),import(G+'firebase-auth.js'),import(G+'firebase-firestore.js')]);
+const app=A.initializeApp(FB);fb={U,F,auth:U.getAuth(app),db:F.getFirestore(app)};return fb}
+function localData(n){const d={};for(const k of PER){const v=localStorage.getItem(`u:${n}:${k}`);if(v!=null)d[k]=v}return d}
+async function pushNow(){if(!fb||!fbUser||!me)return;const upd=Date.now();rawSv(`u:${me}:upd`,upd);
+try{await fb.F.setDoc(fb.F.doc(fb.db,'users',fbUser.uid),{name:me,updated:upd,data:localData(me)})}catch{}}
+function pushSoon(){clearTimeout(pushT);pushT=setTimeout(pushNow,1500)}
+window.__push=pushSoon;
+async function pullNow(){if(!fb||!fbUser||!me)return;try{const snap=await fb.F.getDoc(fb.F.doc(fb.db,'users',fbUser.uid));
+if(!snap.exists()){pushNow();return}const c=snap.data();if((c.updated||0)<=raw(`u:${me}:upd`,0)){if((c.updated||0)<raw(`u:${me}:upd`,0))pushNow();return}
+for(const k of PER){const v=c.data?.[k];try{v==null?localStorage.removeItem(`u:${me}:${k}`):localStorage.setItem(`u:${me}:${k}`,v)}catch{}}
+rawSv(`u:${me}:upd`,c.updated);favs=ld('yt.favs2',[]);hist=ld('yt.hist2',[]);up=ld('yt.queue',[]);pos=ld('yt.pos',{});qs=ld('yt.qs',[]);sgx=ld('yt.sgx',[]);draw();drawQ();upFav()}catch{}}
+function cloudErr(e){const c=e?.code||'';return c.includes('too-many')?'ລອງຫຼາຍເທື່ອເກີນໄປ, ລໍຖ້າບຶດໜຶ່ງ':c.includes('network')?'ບໍ່ມີອິນເຕີເນັດ':c.includes('email-already')?'ຊື່ນີ້ມີແລ້ວ':c.includes('invalid')||c.includes('wrong')||c.includes('not-found')?'ຊື່ ຫຼື Passcode ບໍ່ຖືກ':'ເກີດຂໍ້ຜິດພາດ, ລອງໃໝ່'}
+function done(n){rawSv('yt.me',n);rawSv('yt.last',n);location.reload()}
+// local account check (also used to carry local accounts over to the cloud)
+async function localOk(n,p){const u=users.find(x=>x.n.toLowerCase()===n.toLowerCase());return u&&u.h===await hp(u.n,p)?u.n:''}
+function lgShow(){$('lg').hidden=false;lgView(users.length||FB?'in':'new')}
+$('lgBack').addEventListener('click',()=>lgView('new'));$('lgBack2').addEventListener('click',()=>lgView(users.length||FB?'in':'new'));
+$('lgIn').addEventListener('submit',async e=>{e.preventDefault();const n=$('lgN').value.trim(),p=$('lgP').value;$('lgE1').textContent='';
+if(!n)return;
+if(!FB){const ok=await localOk(n,p);if(ok)return done(ok);$('lgE1').textContent=users.some(x=>x.n.toLowerCase()===n.toLowerCase())?'Passcode ບໍ່ຖືກ':'ບໍ່ພົບຊື່ນີ້';$('lgP').value='';return}
+$('lgE1').textContent='…';
+try{const f=await fbInit();
+try{const r=await f.U.signInWithEmailAndPassword(f.auth,em(n),pw(p));const nm=(await f.F.getDoc(f.F.doc(f.db,'users',r.user.uid))).data()?.name||(await localOk(n,p))||n;done(nm)}
+catch(err){// an account made on this device before cloud sign-in: move it up now
+const ok=await localOk(n,p);if(ok&&/invalid|not-found|wrong/.test(err?.code||'')){const r=await f.U.createUserWithEmailAndPassword(f.auth,em(ok),pw(p));fbUser=r.user;me=ok;await pushNow();return done(ok)}throw err}}
+catch(err){$('lgE1').textContent=cloudErr(err);$('lgP').value=''}});
 $('lgP').addEventListener('input',e=>{if(e.target.value.length===4&&$('lgN').value.trim())$('lgIn').requestSubmit()});
 $('lgNew').addEventListener('submit',async e=>{e.preventDefault();const n=$('nN').value.trim(),p=$('nP').value,p2=$('nP2').value;
 if(!n)return $('lgE2').textContent='ກະລຸນາໃສ່ຊື່';
-if(users.some(u=>u.n.toLowerCase()===n.toLowerCase()))return $('lgE2').textContent='ຊື່ນີ້ມີແລ້ວ';
+if(!FB&&users.some(u=>u.n.toLowerCase()===n.toLowerCase()))return $('lgE2').textContent='ຊື່ນີ້ມີແລ້ວ';
 if(!/^\d{4}$/.test(p))return $('lgE2').textContent='Passcode ຕ້ອງເປັນຕົວເລກ 4 ໂຕ';
 if(p!==p2)return $('lgE2').textContent='Passcode ທັງ 2 ຄັ້ງບໍ່ກົງກັນ';
 // the first account on this device keeps the videos saved before accounts existed
-if(!users.length)for(const k of PER){const v=localStorage.getItem(k);if(v!=null)try{localStorage.setItem(`u:${n}:${k}`,v)}catch{}}
-users.push({n,h:await hp(n,p)});rawSv('yt.users',users);rawSv('yt.me',n);rawSv('yt.last',n);location.reload()});
+const first=!users.length;
+if(FB){$('lgE2').textContent='…';try{const f=await fbInit();const r=await f.U.createUserWithEmailAndPassword(f.auth,em(n),pw(p));fbUser=r.user}catch(err){return $('lgE2').textContent=cloudErr(err)}}
+if(first)for(const k of PER){const v=localStorage.getItem(k);if(v!=null)try{localStorage.setItem(`u:${n}:${k}`,v)}catch{}}
+if(!users.some(u=>u.n.toLowerCase()===n.toLowerCase())){users.push({n,h:await hp(n,p)});rawSv('yt.users',users)}
+if(FB){me=n;await pushNow()}done(n)});
 $('who').textContent=me;$('who').hidden=!me;
 $('who').addEventListener('click',()=>{$('who').hidden=true;const b=document.createElement('button');b.className='g';b.type='button';b.id='lo';b.textContent='ອອກຈາກລະບົບ';b.style.height='44px';
-$('who').after(b);b.addEventListener('click',()=>{try{player?.pauseVideo?.()}catch{}rawSv('yt.me','');location.reload()});setTimeout(()=>{if(b.isConnected){b.remove();$('who').hidden=false}},4000)});
+$('who').after(b);b.addEventListener('click',async()=>{try{player?.pauseVideo?.()}catch{}try{await pushNow();if(fb)await fb.U.signOut(fb.auth)}catch{}rawSv('yt.me','');location.reload()});setTimeout(()=>{if(b.isConnected){b.remove();$('who').hidden=false}},4000)});
 if(!me)lgShow();
+else if(FB)fbInit().then(f=>f.U.onAuthStateChanged(f.auth,u=>{fbUser=u;if(u)pullNow();else{rawSv('yt.me','');lgShow()}})).catch(()=>{});
+addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')pushNow();else pullNow()});
 let tt;function toast(m){let t=document.querySelector('.toast');if(!t){t=document.createElement('div');t.className='toast';document.body.append(t)}t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,1600)}
 // video lengths: cached; fetched in batches of 50 (1 quota unit per batch)
 let dur=ld('yt.dur',{}),durBusy=false;
